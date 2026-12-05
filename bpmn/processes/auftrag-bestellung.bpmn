@@ -51,11 +51,85 @@
       <bpmn:outgoing>Flow_017a2dm</bpmn:outgoing>
       <bpmn:outgoing>Flow_1mlgnsm</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Activity_0cejvjr" name="Fehlende Angaben nachfragen">
+    <bpmn:userTask id="Activity_0cejvjr" name="Fehlende Angaben nachfragen" camunda:candidateGroups="vertrieb">
+      <bpmn:documentation>Fragen Sie beim Kunden die fehlenden Angaben nach und tragen Sie sie hier ein.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="email" label="E-Mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string" />
+          <camunda:formField id="mietbeginn" label="Mietbeginn" type="date" />
+          <camunda:formField id="mietende" label="Mietende" type="date" />
+          <camunda:formField id="anzahlArbeitsplaetze" label="Anzahl Arbeitsplätze (max. 6)" type="long">
+            <camunda:properties />
+            <camunda:validation>
+              <camunda:constraint name="min" config="1" />
+              <camunda:constraint name="max" config="6" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="kommentar" label="Kommentar" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_017a2dm</bpmn:incoming>
       <bpmn:outgoing>Flow_0if79yd</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:startEvent id="StartEvent_1" name="Anfrage über Formular eingegangen">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="email" label="E-Mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefonnummer" label="Telefonnummer" type="string" />
+          <camunda:formField id="einsatzort" label="Einsatzort (Adresse in Berlin)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietbeginn" label="Mietbeginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietende" label="Mietende" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="anzahlArbeitsplaetze" label="Anzahl Arbeitsplätze (max. 6)" type="long">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="min" config="1" />
+              <camunda:constraint name="max" config="6" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="catering" label="Verpflegung / Catering gewünscht" type="boolean" />
+          <camunda:formField id="cateringPaket" label="Catering-Paket" type="enum">
+            <camunda:value id="mittagessen" name="Mittagessen" />
+            <camunda:value id="eventVerpflegung" name="Event-Verpflegung" />
+          </camunda:formField>
+          <camunda:formField id="bemerkungen" label="Bemerkungen" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:outgoing>Flow_10muktj</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:exclusiveGateway id="Gateway_1p1slw1" name="Einsatzort in Berlin?">
@@ -74,15 +148,71 @@
       <bpmn:script>execution.setVariable("inBerlin", true);
 execution.setVariable("distanzKm", 12);</bpmn:script>
     </bpmn:scriptTask>
-    <bpmn:userTask id="Activity_0dxh7nc" name="Erreichbarkeit und Stellplatz prüfen">
+    <bpmn:userTask id="Activity_0dxh7nc" name="Erreichbarkeit und Stellplatz prüfen" camunda:candidateGroups="disposition">
+      <bpmn:documentation>Prüfen Sie, ob der Einsatzort mit dem LKW erreichbar ist und ein geeigneter Stellplatz für das Dwarf Office vorhanden ist. Tragen Sie Auffälligkeiten unter Bemerkung ein.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="stellplatzOk" label="Mit LKW erreichbar und Stellplatz geeignet" type="boolean" />
+          <camunda:formField id="bemerkungDisposition" label="Bemerkung" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_0y78vtl</bpmn:incoming>
       <bpmn:outgoing>Flow_1nkbosz</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="Activity_076pemw" name="Anderen Stellplatz mit Kunden klären">
+    <bpmn:userTask id="Activity_076pemw" name="Anderen Stellplatz mit Kunden klären" camunda:candidateGroups="vertrieb">
+      <bpmn:documentation>Der Stellplatz ist laut Disposition nicht geeignet. Klären Sie mit dem Kunden einen anderen Stellplatz und tragen Sie den neuen Einsatzort ein.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="bemerkungDisposition" label="Bemerkung der Disposition" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Neuer Einsatzort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1bmyt3s</bpmn:incoming>
       <bpmn:outgoing>Flow_1l5p2z6</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="Activity_0q8228n" name="Verfügbarkeit im Belegungsplan prüfen">
+    <bpmn:userTask id="Activity_0q8228n" name="Verfügbarkeit im Belegungsplan prüfen" camunda:candidateGroups="disposition">
+      <bpmn:documentation>Prüfen Sie im Belegungsplan, ob im gewünschten Zeitraum ein passendes Dwarf Office frei ist. Tragen Sie die Modul-ID ein oder, falls keins frei ist, einen alternativen Zeitraum.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="anzahlArbeitsplaetze" label="Anzahl Arbeitsplätze" type="long">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietbeginn" label="Mietbeginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietende" label="Mietende" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="officeFrei" label="Office im Zeitraum frei" type="boolean" />
+          <camunda:formField id="modulId" label="Modul-ID" type="string" />
+          <camunda:formField id="alternativBeginn" label="Alternativzeitraum Beginn" type="date" />
+          <camunda:formField id="alternativEnde" label="Alternativzeitraum Ende" type="date" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_0e2q41p</bpmn:incoming>
       <bpmn:outgoing>Flow_0yn980l</bpmn:outgoing>
     </bpmn:userTask>
@@ -91,15 +221,96 @@ execution.setVariable("distanzKm", 12);</bpmn:script>
       <bpmn:outgoing>Flow_1kk31cn</bpmn:outgoing>
       <bpmn:outgoing>Flow_07c2mvz</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Activity_17rfuc1" name="Alternativen Zeitraum anbieten">
+    <bpmn:userTask id="Activity_17rfuc1" name="Alternativen Zeitraum anbieten" camunda:candidateGroups="vertrieb">
+      <bpmn:documentation>Bieten Sie dem Kunden den alternativen Zeitraum an und tragen Sie ein, ob er ihn annimmt.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="mietbeginn" label="Gewünschter Beginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietende" label="Gewünschtes Ende" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="alternativBeginn" label="Alternativer Beginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="alternativEnde" label="Alternatives Ende" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="alternativeAngenommen" label="Kunde nimmt Alternative an" type="boolean" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1kk31cn</bpmn:incoming>
       <bpmn:outgoing>Flow_17m1qp9</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="Activity_0txqrb3" name="Angebot erstellen und versenden">
+    <bpmn:userTask id="Activity_0txqrb3" name="Angebot erstellen und versenden" camunda:candidateGroups="vertrieb">
+      <bpmn:documentation>Erstellen Sie das Angebot mit Mietpreis, Catering-Preis und Lieferpauschale und senden Sie es an den Kunden.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietbeginn" label="Mietbeginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietende" label="Mietende" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="anzahlArbeitsplaetze" label="Anzahl Arbeitsplätze" type="long">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="cateringPaket" label="Catering-Paket" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="mittagessen" name="Mittagessen" />
+            <camunda:value id="eventVerpflegung" name="Event-Verpflegung" />
+          </camunda:formField>
+          <camunda:formField id="lieferpauschale" label="Lieferpauschale (€)" type="long">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietpreis" label="Mietpreis (€)" type="long">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="cateringPreis" label="Catering-Preis (€)" type="long" />
+          <camunda:formField id="angebotVersendet" label="Angebot versendet" type="boolean" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_0mhl40o</bpmn:incoming>
       <bpmn:outgoing>Flow_1a0xtmr</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="Activity_1d1085r" name="Kundenantwort erfassen">
+    <bpmn:userTask id="Activity_1d1085r" name="Kundenantwort erfassen" camunda:candidateGroups="vertrieb">
+      <bpmn:documentation>Tragen Sie ein, ob der Kunde das Angebot angenommen hat. Ohne Antwort nach 7 Tagen läuft das Angebot automatisch ab.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="angebotAngenommen" label="Angebot angenommen" type="boolean" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1a0xtmr</bpmn:incoming>
       <bpmn:outgoing>Flow_12xhhry</bpmn:outgoing>
     </bpmn:userTask>
@@ -115,7 +326,43 @@ execution.setVariable("distanzKm", 12);</bpmn:script>
     <bpmn:endEvent id="Event_0vb7cji" name="Auftrag an Wertschöpfung übergeben">
       <bpmn:incoming>Flow_0vd4cbz</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:userTask id="Activity_0bmb54u" name="Auftragsbestätigung senden">
+    <bpmn:userTask id="Activity_0bmb54u" name="Auftragsbestätigung senden" camunda:candidateGroups="vertrieb">
+      <bpmn:documentation>Senden Sie dem Kunden die Auftragsbestätigung mit Modul-ID, Einsatzort und Mietzeitraum.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="email" label="E-Mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietbeginn" label="Mietbeginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietende" label="Mietende" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="bestaetigungVersendet" label="Auftragsbestätigung versendet" type="boolean" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_04bhu3g</bpmn:incoming>
       <bpmn:outgoing>Flow_0vd4cbz</bpmn:outgoing>
     </bpmn:userTask>
@@ -124,7 +371,50 @@ execution.setVariable("distanzKm", 12);</bpmn:script>
       <bpmn:incoming>Flow_10muktj</bpmn:incoming>
       <bpmn:outgoing>Flow_1tmrk10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Activity_1ju9iau" name="Anfrage prüfen">
+    <bpmn:userTask id="Activity_1ju9iau" name="Anfrage prüfen" camunda:candidateGroups="vertrieb">
+      <bpmn:documentation>Prüfen Sie, ob alle Angaben vollständig sind und der Mietbeginn mindestens zwei Wochen nach der Anfrage liegt.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietbeginn" label="Mietbeginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="mietende" label="Mietende" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="anzahlArbeitsplaetze" label="Anzahl Arbeitsplätze" type="long">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="cateringPaket" label="Catering-Paket" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="mittagessen" name="Mittagessen" />
+            <camunda:value id="eventVerpflegung" name="Event-Verpflegung" />
+          </camunda:formField>
+          <camunda:formField id="vollstaendig" label="Angaben vollständig und gültig" type="boolean" />
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1tmrk10</bpmn:incoming>
       <bpmn:outgoing>Flow_1r42jen</bpmn:outgoing>
     </bpmn:userTask>
@@ -215,6 +505,12 @@ execution.setVariable("lieferpauschale", 50 + km * 2);</bpmn:script>
     <bpmn:sequenceFlow id="Flow_1tmrk10" sourceRef="Gateway_0ej4fk9" targetRef="Activity_1ju9iau" />
     <bpmn:sequenceFlow id="Flow_1u750j1" sourceRef="Gateway_140kreg" targetRef="Activity_1idrtoz" />
     <bpmn:sequenceFlow id="Flow_19lhakl" name="ja" sourceRef="Gateway_0e2bbzw" targetRef="Gateway_140kreg">
+      <bpmn:extensionElements>
+        <camunda:executionListener event="take">
+          <camunda:script scriptFormat="javascript">execution.setVariable("mietbeginn", execution.getVariable("alternativBeginn"));
+execution.setVariable("mietende", execution.getVariable("alternativEnde"));</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${alternativeAngenommen}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_13naxip" name="7 Tage ohne Antwort" sourceRef="Event_177krx1" targetRef="Event_0xa1v16" />
