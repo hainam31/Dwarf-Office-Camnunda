@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/Dwarf-Office-Camnunda.iml" filepath="$PROJECT_DIR$/.idea/Dwarf-Office-Camnunda.iml" />
+      <module fileurl="file://$PROJECT_DIR$/node-worker/node-worker.iml" filepath="$PROJECT_DIR$/node-worker/node-worker.iml" />
     </modules>
   </component>
 </project>
