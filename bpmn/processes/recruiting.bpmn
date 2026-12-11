@@ -20,6 +20,8 @@
   <bpmn:process id="Process_Dwarf" name="Personalbeschaffung Dwarf GmbH" isExecutable="true" camunda:historyTimeToLive="180">
     <bpmn:laneSet id="LaneSet_Dwarf">
       <bpmn:lane id="Lane_HR" name="HR">
+        <bpmn:flowNodeRef>Activity_UpdateFlexibleStaff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_FlexibleEnd</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_Employment</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_JobAd</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_Receive</bpmn:flowNodeRef>
@@ -28,24 +30,22 @@
         <bpmn:flowNodeRef>Gateway_1fhhef0</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_Suitable</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_SendNeed</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_EmployeeHired</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_SendContract</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_NextApplication</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0wqbyhx</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0xkazln</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0ifkgx5</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_Rejection</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_0t810om</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_HiringTargetReached</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_0m6bmlx</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_UpdateFlexibleStaff</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_FlexibleEnd</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_Contract</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0i44gm1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_CandidateSelected</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_Select</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_Invitation</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0hpzzo2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_SendContract</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_EmployeeHired</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1fcyyp3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_HiringTargetReached</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_Specialist" name="Fachabteilung">
         <bpmn:flowNodeRef>Event_Start</bpmn:flowNodeRef>
@@ -92,12 +92,16 @@
             <camunda:value id="festanstellung" name="Festanstellung" />
             <camunda:value id="flexiblesPersonal" name="Flexibles Personal" />
           </camunda:formField>
-          <camunda:formField id="stellenbezeichnung" label="Stellenbezeichnung" type="string">
+          <camunda:formField id="stellenbezeichnung" label="Stellenbezeichnung" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
+            <camunda:value id="techniker" name="Techniker" />
+            <camunda:value id="koch" name="Koch" />
+            <camunda:value id="logistiker" name="Logistiker" />
+            <camunda:value id="bueroangestellter" name="Büroangestellter" />
           </camunda:formField>
-          <camunda:formField id="anzahlDerBenotigtenMitarbeiter" label="Anzahl der benötigten Mitarbeiter" type="long" defaultValue="1">
+          <camunda:formField id="anzahlDerBenotigtenMitarbeiter" label="Anzahl der benötigten Mitarbeiter" type="long">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
@@ -168,7 +172,7 @@
             <camunda:value id="logistiker" name="Logistiker" />
             <camunda:value id="bueroangestellter" name="Büroangestellter" />
           </camunda:formField>
-          <camunda:formField id="anzahlDerBenotigtenMitarbeiter" label="Anzahl der benötigten Mitarbeiter" type="long" defaultValue="1">
+          <camunda:formField id="anzahlDerBenotigtenMitarbeiter" label="Anzahl der benötigten Mitarbeiter" type="long">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
@@ -350,7 +354,7 @@
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!candidateSelected}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_20" sourceRef="Activity_Contract" targetRef="Activity_SendContract" />
-    <bpmn:sequenceFlow id="Flow_21" sourceRef="Activity_SendContract" targetRef="Gateway_0m6bmlx" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Activity_SendContract" targetRef="Activity_1fcyyp3" />
     <bpmn:sequenceFlow id="Flow_TargetReached" name="Ja" sourceRef="Gateway_HiringTargetReached" targetRef="Event_EmployeeHired">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${anzahlEingestellterMitarbeiter &gt;= anzahlDerBenotigtenMitarbeiter}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
@@ -360,13 +364,6 @@
     <bpmn:sequenceFlow id="Flow_13" sourceRef="Activity_Rejection" targetRef="Gateway_0ifkgx5" />
     <bpmn:sequenceFlow id="Flow_0d55trw" sourceRef="Gateway_0ifkgx5" targetRef="Gateway_0xkazln" />
     <bpmn:sequenceFlow id="Flow_00zw02r" sourceRef="Gateway_0xkazln" targetRef="Activity_NextApplication" />
-    <bpmn:endEvent id="Event_EmployeeHired" name="Personalbedarf an Festangestellten gedeckt">
-      <bpmn:incoming>Flow_TargetReached</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:sendTask id="Activity_SendContract" name="Vertrag senden" camunda:type="external" camunda:topic="sendContract">
-      <bpmn:incoming>Flow_20</bpmn:incoming>
-      <bpmn:outgoing>Flow_21</bpmn:outgoing>
-    </bpmn:sendTask>
     <bpmn:userTask id="Activity_NextApplication" name="Nächste Bewerbung prüfen" camunda:assignee="demo">
       <bpmn:documentation>Prüfen Sie die Bewerbungsunterlagen nach ihrer Eignung.</bpmn:documentation>
       <bpmn:extensionElements>
@@ -400,16 +397,6 @@
       <bpmn:outgoing>Flow_03yoykh</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_1k1znp2" messageRef="Message_AgencyConfirmation" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:exclusiveGateway id="Gateway_HiringTargetReached" name="Benötigte Festangestellte erreicht?">
-      <bpmn:incoming>Flow_1k4y0fe</bpmn:incoming>
-      <bpmn:outgoing>Flow_TargetReached</bpmn:outgoing>
-      <bpmn:outgoing>Flow_TargetNotReached</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="Gateway_0m6bmlx">
-      <bpmn:incoming>Flow_21</bpmn:incoming>
-      <bpmn:outgoing>Flow_1k4y0fe</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:sequenceFlow id="Flow_1k4y0fe" sourceRef="Gateway_0m6bmlx" targetRef="Gateway_HiringTargetReached" />
     <bpmn:sequenceFlow id="Flow_03yoykh" sourceRef="Event_0t810om" targetRef="Activity_UpdateFlexibleStaff" />
     <bpmn:userTask id="Activity_UpdateFlexibleStaff" name="Flexible Personalplanung aktualisieren" camunda:assignee="demo">
       <bpmn:incoming>Flow_03yoykh</bpmn:incoming>
@@ -425,7 +412,7 @@
         <camunda:formData>
           <camunda:formField id="vertragsdatum" label="Vertragsdatum" type="date" />
           <camunda:formField id="startdatum" label="Startdatum" type="date" />
-          <camunda:formField id="kundigungsfrist" label="Kündigungsfrist" type="string" />
+          <camunda:formField id="kundigungsfrist" label="Kündigungsfrist" type="date" />
           <camunda:formField id="anrede" label="Anrede" type="enum">
             <camunda:value id="herr" name="Herr" />
             <camunda:value id="frau" name="Frau" />
@@ -545,6 +532,33 @@
       <bpmn:incoming>Flow_11</bpmn:incoming>
       <bpmn:outgoing>Flow_1ari6x7</bpmn:outgoing>
     </bpmn:userTask>
+    <bpmn:sendTask id="Activity_SendContract" name="Vertrag senden" camunda:type="external" camunda:topic="sendContract">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sequenceFlow id="Flow_1lrzh4s" sourceRef="Activity_1fcyyp3" targetRef="Gateway_HiringTargetReached" />
+    <bpmn:endEvent id="Event_EmployeeHired" name="Personalbedarf an Festangestellten gedeckt">
+      <bpmn:incoming>Flow_TargetReached</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:scriptTask id="Activity_1fcyyp3" name="Anzhal der benötigte mit der eingestellter MItarbeiter vergleichen" scriptFormat="javascript">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_1lrzh4s</bpmn:outgoing>
+      <bpmn:script>var aktuell = execution.getVariable("anzahlEingestellterMitarbeiter");
+
+if (aktuell == null) {
+    aktuell = 0;
+}
+
+execution.setVariable(
+    "anzahlEingestellterMitarbeiter",
+    aktuell + 1
+);</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Gateway_HiringTargetReached" name="Benötigte Festangestellte erreicht?">
+      <bpmn:incoming>Flow_1lrzh4s</bpmn:incoming>
+      <bpmn:outgoing>Flow_TargetReached</bpmn:outgoing>
+      <bpmn:outgoing>Flow_TargetNotReached</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
   </bpmn:process>
   <bpmn:process id="Process_Agency" name="Personalbereitstellung Partneragentur" isExecutable="true" camunda:historyTimeToLive="180">
     <bpmn:laneSet id="LaneSet_Agency">
@@ -554,8 +568,8 @@
         <bpmn:flowNodeRef>Activity_CheckAvailability</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_Available</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_WaitOneWeek</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_AgencyEnd</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_AgencyEnd</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="Event_0ndyt39" name="Personalbedarf erhalten">
@@ -589,9 +603,6 @@
         <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P1W</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:intermediateCatchEvent>
-    <bpmn:endEvent id="Event_AgencyEnd" name="Personal bestätigt">
-      <bpmn:incoming>Agency_Flow_6</bpmn:incoming>
-    </bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_0x74um4" sourceRef="Event_0ndyt39" targetRef="Gateway_1bi6mir" />
     <bpmn:sequenceFlow id="Flow_0e52f2u" sourceRef="Gateway_1bi6mir" targetRef="Activity_CheckAvailability" />
     <bpmn:sequenceFlow id="Agency_Flow_2" sourceRef="Activity_CheckAvailability" targetRef="Gateway_Available" />
@@ -607,17 +618,20 @@
       <bpmn:incoming>Agency_Flow_3</bpmn:incoming>
       <bpmn:outgoing>Agency_Flow_6</bpmn:outgoing>
     </bpmn:sendTask>
+    <bpmn:endEvent id="Event_AgencyEnd" name="Personal bestätigt">
+      <bpmn:incoming>Agency_Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_Dwarf">
     <bpmndi:BPMNPlane id="BPMNPlane_Dwarf" bpmnElement="Collaboration_Dwarf">
       <bpmndi:BPMNShape id="Participant_Dwarf_di" bpmnElement="Participant_Dwarf" isHorizontal="true">
-        <dc:Bounds x="160" y="84" width="2750" height="520" />
+        <dc:Bounds x="160" y="84" width="2810" height="520" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_Specialist_di" bpmnElement="Lane_Specialist" isHorizontal="true">
-        <dc:Bounds x="190" y="84" width="2720" height="156" />
+        <dc:Bounds x="190" y="84" width="2780" height="156" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_HR_di" bpmnElement="Lane_HR" isHorizontal="true">
-        <dc:Bounds x="190" y="240" width="2720" height="364" />
+        <dc:Bounds x="190" y="240" width="2780" height="364" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_Start_di" bpmnElement="Event_Start">
         <dc:Bounds x="232" y="156" width="36" height="36" />
@@ -664,15 +678,6 @@
       <bpmndi:BPMNShape id="Activity_SendNeed_di" bpmnElement="Activity_SendNeed">
         <dc:Bounds x="900" y="504" width="120" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_EmployeeHired_di" bpmnElement="Event_EmployeeHired">
-        <dc:Bounds x="2832" y="301" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2805" y="337" width="90" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_SendContract_di" bpmnElement="Activity_SendContract">
-        <dc:Bounds x="2500" y="279" width="100" height="80" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_NextApplication_di" bpmnElement="Activity_NextApplication">
         <dc:Bounds x="2380" y="417" width="120" height="80" />
       </bpmndi:BPMNShape>
@@ -693,15 +698,6 @@
         <bpmndi:BPMNLabel>
           <dc:Bounds x="2254" y="473.5" width="112" height="27" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_HiringTargetReached_di" bpmnElement="Gateway_HiringTargetReached" isMarkerVisible="true">
-        <dc:Bounds x="2725" y="294" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2712" y="250" width="75" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0m6bmlx_di" bpmnElement="Gateway_0m6bmlx" isMarkerVisible="true">
-        <dc:Bounds x="2645" y="294" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_Contract_di" bpmnElement="Activity_Contract">
         <dc:Bounds x="2300" y="279" width="120" height="80" />
@@ -725,6 +721,25 @@
       <bpmndi:BPMNShape id="Activity_0a65h4d_di" bpmnElement="Activity_0hpzzo2">
         <dc:Bounds x="1770" y="279" width="100" height="80" />
         <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_SendContract_di" bpmnElement="Activity_SendContract">
+        <dc:Bounds x="2460" y="279" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_EmployeeHired_di" bpmnElement="Event_EmployeeHired">
+        <dc:Bounds x="2892" y="301" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2865" y="337" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ww9ch6_di" bpmnElement="Activity_1fcyyp3">
+        <dc:Bounds x="2610" y="279" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_HiringTargetReached_di" bpmnElement="Gateway_HiringTargetReached" isMarkerVisible="true">
+        <dc:Bounds x="2775" y="294" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2762" y="250" width="75" height="40" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
         <di:waypoint x="268" y="174" />
@@ -828,26 +843,26 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
         <di:waypoint x="2420" y="319" />
-        <di:waypoint x="2500" y="319" />
+        <di:waypoint x="2460" y="319" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
-        <di:waypoint x="2600" y="319" />
-        <di:waypoint x="2645" y="319" />
+        <di:waypoint x="2560" y="319" />
+        <di:waypoint x="2610" y="319" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_TargetReached_di" bpmnElement="Flow_TargetReached">
-        <di:waypoint x="2775" y="319" />
-        <di:waypoint x="2832" y="319" />
+        <di:waypoint x="2825" y="319" />
+        <di:waypoint x="2892" y="319" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2798" y="301" width="12" height="14" />
+          <dc:Bounds x="2853" y="301" width="12" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_TargetNotReached_di" bpmnElement="Flow_TargetNotReached">
-        <di:waypoint x="2750" y="344" />
-        <di:waypoint x="2750" y="590" />
+        <di:waypoint x="2800" y="344" />
+        <di:waypoint x="2800" y="590" />
         <di:waypoint x="2200" y="590" />
         <di:waypoint x="2200" y="482" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2663" y="572" width="23" height="14" />
+          <dc:Bounds x="2706" y="572" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
@@ -866,10 +881,6 @@
         <di:waypoint x="1885" y="457" />
         <di:waypoint x="1970" y="457" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1k4y0fe_di" bpmnElement="Flow_1k4y0fe">
-        <di:waypoint x="2695" y="319" />
-        <di:waypoint x="2725" y="319" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0k6joth_di" bpmnElement="Flow_0k6joth">
         <di:waypoint x="1170" y="409" />
         <di:waypoint x="1200" y="409" />
@@ -878,11 +889,15 @@
         <di:waypoint x="1870" y="319" />
         <di:waypoint x="1910" y="319" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1lrzh4s_di" bpmnElement="Flow_1lrzh4s">
+        <di:waypoint x="2710" y="319" />
+        <di:waypoint x="2775" y="319" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_Agency_di" bpmnElement="Participant_Agency" isHorizontal="true">
-        <dc:Bounds x="160" y="650" width="2750" height="250" />
+        <dc:Bounds x="160" y="650" width="2810" height="250" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_Agency_di" bpmnElement="Lane_Agency" isHorizontal="true">
-        <dc:Bounds x="190" y="650" width="2720" height="250" />
+        <dc:Bounds x="190" y="650" width="2780" height="250" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0ndyt39_di" bpmnElement="Event_0ndyt39">
         <dc:Bounds x="942" y="722" width="36" height="36" />
@@ -902,11 +917,14 @@
       <bpmndi:BPMNShape id="Event_WaitOneWeek_di" bpmnElement="Event_WaitOneWeek">
         <dc:Bounds x="1482" y="822" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_AgencyEnd_di" bpmnElement="Event_AgencyEnd">
-        <dc:Bounds x="2842" y="722" width="36" height="36" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_Confirm_di" bpmnElement="Activity_Confirm">
         <dc:Bounds x="2250" y="700" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_AgencyEnd_di" bpmnElement="Event_AgencyEnd">
+        <dc:Bounds x="2892" y="722" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2866" y="758" width="89" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0x74um4_di" bpmnElement="Flow_0x74um4">
         <di:waypoint x="978" y="740" />
@@ -939,10 +957,10 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Agency_Flow_6_di" bpmnElement="Agency_Flow_6">
         <di:waypoint x="2370" y="740" />
-        <di:waypoint x="2842" y="740" />
+        <di:waypoint x="2892" y="740" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_Applicant_di" bpmnElement="Participant_Applicant" isHorizontal="true">
-        <dc:Bounds x="160" y="920" width="2750" height="70" />
+        <dc:Bounds x="160" y="920" width="2810" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_03bmrxc_di" bpmnElement="TextAnnotation_03bmrxc">
         <dc:Bounds x="1480" y="289" width="160" height="57" />
@@ -973,10 +991,10 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0w0gvvv_di" bpmnElement="Flow_0w0gvvv">
-        <di:waypoint x="2550" y="359" />
-        <di:waypoint x="2550" y="920" />
+        <di:waypoint x="2510" y="359" />
+        <di:waypoint x="2510" y="920" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2558" y="676" width="84" height="40" />
+          <dc:Bounds x="2518" y="676" width="84" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0x7ka9r_di" bpmnElement="Flow_0x7ka9r">
