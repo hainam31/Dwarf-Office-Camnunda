@@ -49,7 +49,7 @@
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftrags- / Mietnummer" type="string">
+          <camunda:formField id="auftragsnummer" label="Auftrags- / Mietnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
@@ -64,12 +64,12 @@
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="kundennummer" label="Kundenummer" type="string">
+          <camunda:formField id="kundennummer" label="Kundenummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
@@ -83,11 +83,17 @@
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
+            <camunda:value id="niedrig" name="Niedrig" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="hoch" name="Hoch" />
           </camunda:formField>
           <camunda:formField id="fallart" label="Fallart" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
+            <camunda:value id="störung" name="Störung" />
+            <camunda:value id="umzug" name="Umzug" />
+            <camunda:value id="catering" name="Catering" />
           </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
@@ -97,42 +103,45 @@
       <bpmn:documentation>Prüft die eingegangene Service-Anfrage gegen Miet- und Auftragsdaten, legt die Fallart fest, schätzt die Dringlichkeit ein und gibt innerhalb von 2 Stunden Rückmeldung.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="firmenname" label="Firmenname" type="string">
+          <camunda:formField id="firmenname" label="Firmenname" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string">
+          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="fallart" label="Fallart" type="string">
+          <camunda:formField id="fallart" label="Fallart" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="störung" name="Störung" />
+            <camunda:value id="umzug" name="Umzug" />
+            <camunda:value id="catering" name="Catering" />
+          </camunda:formField>
+          <camunda:formField id="anliegen" label="Anliegen" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="anliegen" label="Anliegen" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="prüfergebnis" label="Pürfergebnis" type="string">
+          <camunda:formField id="pruefergebnis" label="Pürfergebnis" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
@@ -141,11 +150,16 @@
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
+            <camunda:value id="niedrig" name="Niedrig" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="hoch" name="Hoch" />
           </camunda:formField>
           <camunda:formField id="kundenkontakt" label="Kundenkontakt erfolgt" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
+            <camunda:value id="ja" name="Ja" />
+            <camunda:value id="nein" name="NEein" />
           </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
@@ -162,27 +176,27 @@
       <bpmn:documentation>Versucht, die gemeldete technische Störung per Fernwartung zu beheben, und dokumentiert das Ergebnis.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftargsnummer" type="string">
+          <camunda:formField id="auftragsnummer" label="Auftargsnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="störungsart" label="Art der Störung" type="string">
+          <camunda:formField id="störungsart" label="Art der Störung" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="problembeschreibung" label="Beschreibung des Problems" type="string" />
+          <camunda:formField id="problembeschreibung" label="Beschreibung des Problems" type="string" defaultValue="Wird automatisch übernommen" />
           <camunda:formField id="durchgeführteMaßnahmen" label="Durchgeführter Maßnahmen" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
@@ -255,30 +269,33 @@
         <bpmn:documentation>Plant den verfügbaren Servicetechniker und den Einsatztermin für den Vor-Ort-Einsatz ein.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="störungsart" label="Art der Störung" type="string">
+            <camunda:formField id="störungsart" label="Art der Störung" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+            <camunda:formField id="einsatzort" label="Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="verfügbarerServicetechniker" label="Verfügbarer Servicetechniker" type="string">
+            <camunda:formField id="verfügbarerServicetechniker" label="Verfügbarer Servicetechniker" type="enum">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
+              <camunda:value id="verfügbar" name="Techniker verfügbar" />
+              <camunda:value id="nichtVerfügbar" name="Kein Techniker verfügbar" />
+              <camunda:value id="externerTechniker" name="Externer Techniker nötig" />
             </camunda:formField>
             <camunda:formField id="einsatztermin" label="Geplanter Einsatztermin" type="date">
               <camunda:validation>
@@ -296,22 +313,22 @@
         <bpmn:documentation>Führt die Anreise zum Einsatzort durch, erstellt die Fehlerdiagnose vor Ort und bestätigt den Vor-Ort-Einsatz.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string">
+            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="gemeldeteStörung" label="gemeldete Störung" type="string">
+            <camunda:formField id="gemeldeteStörung" label="gemeldete Störung" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="bisherigerEinsatzort" label="Bisheriger Einsatzort" type="string">
+            <camunda:formField id="bisherigerEinsatzort" label="Bisheriger Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
@@ -335,17 +352,17 @@
         <bpmn:documentation>Behebt den festgestellten Defekt bzw. tauscht betroffene Komponenten aus.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="defektart" label="Art des Defekts" type="string">
+            <camunda:formField id="defektart" label="Art des Defekts" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="fehlerdiagnoseErgebnis" label="Ergebnis der Fehlerdiagnose" type="string">
+            <camunda:formField id="fehlerdiagnoseErgebnis" label="Ergebnis der Fehlerdiagnose" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
@@ -360,6 +377,9 @@
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
+              <camunda:value id="behoben" name="Defekt behoben" />
+              <camunda:value id="teilBehoben" name="Teilweise behoben / Nacharbeit nötig" />
+              <camunda:value id="nichtBehoben" name="Defekt nicht behoben" />
             </camunda:formField>
             <camunda:formField id="bemerkungen" label="Bemerkungen" type="string" />
           </camunda:formData>
@@ -371,32 +391,32 @@
         <bpmn:documentation>Prüft die Funktionsfähigkeit nach der Reparatur und hält das Testergebnis fest.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="betroffenesGerät" label="Betroffenes Gerät" type="string">
+            <camunda:formField id="betroffenesGerät" label="Betroffenes Gerät" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="durchgeführteReperatur" label="Durchgeführte Reperatur" type="string">
+            <camunda:formField id="durchgeführteReperatur" label="Durchgeführte Reperatur" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="problembeschreibung" label="Beschreibung des Problems" type="string">
+            <camunda:formField id="problembeschreibung" label="Beschreibung des Problems" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="testergebnis" label="Testergebnis" type="enum">
+            <camunda:formField id="testergebnis" label="Testergebnis" type="boolean">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="weitereMaßnahmen" label="Weitere Maßnahmen" type="enum" />
+            <camunda:formField id="weitereMaßnahmen" label="Weitere Maßnahmen" type="boolean" />
             <camunda:formField id="feststellungen" label="Feststellungen" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
@@ -411,22 +431,22 @@
         <bpmn:documentation>Erfasst den abschließenden Servicebericht inklusive Abschlussstatus zur Rückgabe an den Hauptprozess.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string" defaultValue="Wird automatisch vergeben">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string">
+            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string">
+            <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
@@ -435,6 +455,9 @@
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
+              <camunda:value id="erledigt" name="Vollständig erledigt" />
+              <camunda:value id="teilErledigt" name="Teilerledigt / Nacharbeit nötig" />
+              <camunda:value id="abgebrochen" name="Einsatz abgebrochen" />
             </camunda:formField>
             <camunda:formField id="einsatzdatum" label="Datum des Einsatzes" type="date">
               <camunda:validation>
@@ -495,22 +518,22 @@
       <bpmn:documentation>Stimmt Liefertermin, Umfang und Ablauf der Catering-Leistung mit internem Personal oder externen Catering-Partnern ab.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="firmenname" label="Firmenname" type="string">
+          <camunda:formField id="firmenname" label="Firmenname" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string">
+          <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
@@ -521,10 +544,13 @@
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="zuständigkeit" label="Zuständigkeit" type="string">
+          <camunda:formField id="zuständigkeit" label="Zuständigkeit" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
+            <camunda:value id="catering" name="Catering" />
+            <camunda:value id="servicepersonal" name="Servicepersonal" />
+            <camunda:value id="externerpartner" name="Externer Catering-Partner" />
           </camunda:formField>
           <camunda:formField id="koordinationsstatus" label="Koordinationsstatus" type="enum">
             <camunda:validation />
@@ -551,22 +577,22 @@
       <bpmn:documentation>Dokumentiert die endgültige Lösung oder das Ergebnis des Service-Vorgangs als Grundlage für den Abschluss und die Rückmeldung an den Kunden.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string" defaultValue="Wird automatisch vergeben">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="firmenname" label="Firmenname" type="string">
+          <camunda:formField id="firmenname" label="Firmenname" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="fallart" label="Fallart" type="string">
+          <camunda:formField id="fallart" label="Fallart" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
@@ -659,7 +685,7 @@
       <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
         <dc:Bounds x="252" y="542" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="231" y="585" width="79" height="40" />
+          <dc:Bounds x="231" y="585" width="79" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0du0z1k_di" bpmnElement="Activity_080gbg3">
@@ -800,7 +826,6 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1qz4no6_di" bpmnElement="Flow_1qz4no6">
         <di:waypoint x="520" y="585" />
-        <di:waypoint x="520" y="1120" />
         <di:waypoint x="520" y="1120" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="529" y="653" width="42" height="14" />
