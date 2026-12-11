@@ -5,3 +5,4 @@
 target/
 .env
 *.db
+node-worker/node_modules/
