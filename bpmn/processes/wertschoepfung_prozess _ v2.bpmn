@@ -1,0 +1,909 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_Wertschoepfung" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" camunda:executionPlatform="Camunda Platform" camunda:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_Wertschoepfung">
+    <bpmn:participant id="Participant_DwarfOffice" name="Dwarf Office GmbH – Wertschöpfung" processRef="Process_Wertschoepfung" />
+    <bpmn:participant id="Participant_Kunde" name="Geschäftskunde (vor Ort)" />
+    <bpmn:messageFlow id="MessageFlow_Funktionspruefung" name="Gemeinsame Prüfung" sourceRef="Participant_Kunde" targetRef="Task_Funktionspruefung" />
+    <bpmn:messageFlow id="MessageFlow_Abnahme" name="Unterzeichnetes Abnahmeprotokoll" sourceRef="Participant_Kunde" targetRef="Task_AbnahmeUnterzeichnen" />
+    <bpmn:messageFlow id="MessageFlow_Uebergabe" name="Übergabe Dwarf Office" sourceRef="EndEvent_Uebergabe" targetRef="Participant_Kunde" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Wertschoepfung" name="Wertschöpfung v2" isExecutable="true" camunda:historyTimeToLive="30">
+    <bpmn:laneSet id="LaneSet_Wertschoepfung">
+      <bpmn:lane id="Lane_Aufstellteam" name="Aufstellteam">
+        <bpmn:flowNodeRef>Gateway_PruefungLoopJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PruefungErfolgreich</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Fehlerart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DefektServiceMelden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FehlerVorOrtBeheben</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_FehlerLoopJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_StatusAktualisieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Uebergabe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AbnahmeUnterzeichnen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Funktionspruefung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ModulAufstellen</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Logistik" name="Logistik">
+        <bpmn:flowNodeRef>Gateway_WetterLoopJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_WetterWarnung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TerminVerschieben</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VerladenTransportieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_WetterPruefen</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Catering" name="Catering">
+        <bpmn:flowNodeRef>Gateway_CateringGebucht</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CateringVorbereiten</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_CateringJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Parallel_Join</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Technik" name="Technik">
+        <bpmn:flowNodeRef>Activity_19to2j5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_01gqdb9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1ejaoz8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1cce1bi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0musvbr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_033b8cm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_194zwqu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1g37yuf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0kqkcjz</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Disposition" name="Disposition">
+        <bpmn:flowNodeRef>StartEvent_AuftragBestaetigt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OfficeZuweisen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Parallel_Split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_12veiu8</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_AuftragBestaetigt" name="Bestätigtes Auftragsformular eingegangen">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string" defaultValue="AUF-2026-042" />
+          <camunda:formField id="kundenname" label="Geschäftskunde (Firma)" type="string" defaultValue="Beispiel AG" />
+          <camunda:formField id="kundenEmail" label="E-Mail-Adresse des Kunden" type="string" defaultValue="kunde@example.com" />
+          <camunda:formField id="modulId" label="Modul-ID" type="string" defaultValue="DO-04" />
+          <camunda:formField id="ausstattungsliste" label="Ausstattungsliste" type="string" defaultValue="Standardausstattung + Kaffeemaschine" />
+          <camunda:formField id="mietbeginn" label="Mietbeginn" type="string" defaultValue="2026-12-15" />
+          <camunda:formField id="verpflegungCatering" label="Verpflegung / Catering gebucht?" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_OfficeZuweisen" name="Dwarf Office zuweisen" camunda:assignee="demo" camunda:candidateGroups="disposition">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Geschäftskunde (Firma)" type="string" />
+          <camunda:formField id="modulId" label="Zugewiesene Modul-ID" type="string" />
+          <camunda:formField id="ausstattungsliste" label="Ausstattungsliste" type="string" />
+          <camunda:formField id="mietbeginn" label="Koordinierter Einsatztermin" type="string" />
+          <camunda:formField id="verpflegungCatering" label="Verpflegung / Catering gebucht?" type="boolean" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_CateringGebucht" name="Verpflegung / Catering gebucht?" default="Flow_Catering_Nein">
+      <bpmn:incoming>Flow_To_CateringCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_Catering_Ja</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Catering_Nein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_Parallel_Split" name="Parallele Vorbereitung starten">
+      <bpmn:incoming>Flow_19enosq</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_CateringCheck</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05c7uxq</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_CateringVorbereiten" name="Erstbestückung (Snacks, Getränke, warmes Essen) vorbereiten" camunda:assignee="demo" camunda:candidateGroups="catering">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="cateringErledigt" label="Erstbestückung vorbereitet" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Catering_Ja</bpmn:incoming>
+      <bpmn:outgoing>Flow_After_Catering</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_CateringJoin">
+      <bpmn:incoming>Flow_Catering_Nein</bpmn:incoming>
+      <bpmn:incoming>Flow_After_Catering</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Catering</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_Parallel_Join" name="Vorbereitung abgeschlossen">
+      <bpmn:incoming>Flow_From_Catering</bpmn:incoming>
+      <bpmn:incoming>Flow_0yvepu2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Wetter</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:exclusiveGateway id="Gateway_WetterLoopJoin">
+      <bpmn:incoming>Flow_To_Wetter</bpmn:incoming>
+      <bpmn:incoming>Flow_Repeat_Wetter</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_WetterWarnung" name="Warnung vor Unwetter" default="Flow_Wetter_Nein">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_Wetter_Ja</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Wetter_Nein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_TerminVerschieben" name="Liefertermin verschieben und neuen Termin abwarten" camunda:assignee="demo" camunda:candidateGroups="logistik">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="neuerLiefertermin" label="Neuer Liefertermin" type="date" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Wetter_Ja</bpmn:incoming>
+      <bpmn:outgoing>Flow_Repeat_Wetter</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_VerladenTransportieren" name="Dwarf Office verladen und transportieren" camunda:assignee="demo" camunda:candidateGroups="logistik">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="transportAbgeschlossen" label="Verladung und Transport abgeschlossen" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Wetter_Nein</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_PruefungLoopJoin">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:incoming>Flow_Repeat_Pruefung</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_PruefungErfolgreich" name="Funktionsprüfung erfolgreich?" default="Flow_Pruefung_Nein">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_Pruefung_Ja</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Pruefung_Nein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_Fehlerart" name="Fehler vor Ort behebbar?" default="Flow_Fehler_Defekt">
+      <bpmn:incoming>Flow_Pruefung_Nein</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fehler_Klein</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Fehler_Defekt</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_DefektServiceMelden" name="Defekt an Service melden&#10;(Ersatzhaus)" camunda:type="external" camunda:topic="sendEmail">
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript">
+var from = "demo";
+var subject = "Störungsmeldung Dwarf Office – Modul " + modulId;
+var to = kundenEmail;
+var mailText = "Sehr geehrte Damen und Herren,\n\nbei der Inbetriebnahme von Modul " + modulId + " (" + kundenname + ") wurde ein technischer Defekt festgestellt.\nUnser Service-Team bzw. ein Ersatzmodul wurde bereits angefordert.\n\nMit freundlichen Grüßen\nDwarf Office GmbH";
+execution.setVariable("from", from);
+execution.setVariable("subject", subject);
+execution.setVariable("to", to);
+execution.setVariable("mailText", mailText);
+          </camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Fehler_Defekt</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fehler_Defekt_Done</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_FehlerVorOrtBeheben" name="Fehler direkt vor Ort beheben" camunda:assignee="demo" camunda:candidateGroups="aufstellteam">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="fehlerBehoben" label="Fehler vor Ort behoben" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Fehler_Klein</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fehler_Klein_Done</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_FehlerLoopJoin">
+      <bpmn:incoming>Flow_Fehler_Klein_Done</bpmn:incoming>
+      <bpmn:incoming>Flow_Fehler_Defekt_Done</bpmn:incoming>
+      <bpmn:outgoing>Flow_Repeat_Pruefung</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_StatusAktualisieren" name="Auftrags- und Funktionsstatus im System aktualisieren" camunda:type="external" camunda:topic="status-aktualisieren">
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Uebergabe" name="Einsatzbereites Dwarf Office übergeben">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_AuftragBestaetigt" targetRef="Task_OfficeZuweisen" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_OfficeZuweisen" targetRef="Activity_12veiu8" />
+    <bpmn:sequenceFlow id="Flow_To_CateringCheck" sourceRef="Gateway_Parallel_Split" targetRef="Gateway_CateringGebucht" />
+    <bpmn:sequenceFlow id="Flow_Catering_Ja" name="Ja" sourceRef="Gateway_CateringGebucht" targetRef="Task_CateringVorbereiten">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${verpflegungCatering}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Catering_Nein" name="Nein" sourceRef="Gateway_CateringGebucht" targetRef="Gateway_CateringJoin" />
+    <bpmn:sequenceFlow id="Flow_19enosq" sourceRef="Activity_12veiu8" targetRef="Gateway_Parallel_Split" />
+    <bpmn:sequenceFlow id="Flow_05c7uxq" sourceRef="Gateway_Parallel_Split" targetRef="Activity_01gqdb9" />
+    <bpmn:sequenceFlow id="Flow_After_Catering" sourceRef="Task_CateringVorbereiten" targetRef="Gateway_CateringJoin" />
+    <bpmn:sequenceFlow id="Flow_From_Catering" sourceRef="Gateway_CateringJoin" targetRef="Gateway_Parallel_Join" />
+    <bpmn:sequenceFlow id="Flow_To_Wetter" sourceRef="Gateway_Parallel_Join" targetRef="Gateway_WetterLoopJoin" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Gateway_WetterLoopJoin" targetRef="Task_WetterPruefen" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_WetterPruefen" targetRef="Gateway_WetterWarnung" />
+    <bpmn:sequenceFlow id="Flow_Repeat_Wetter" sourceRef="Task_TerminVerschieben" targetRef="Gateway_WetterLoopJoin" />
+    <bpmn:sequenceFlow id="Flow_Wetter_Ja" name="Ja" sourceRef="Gateway_WetterWarnung" targetRef="Task_TerminVerschieben">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${wetterWarnung}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Wetter_Nein" name="Nein" sourceRef="Gateway_WetterWarnung" targetRef="Task_VerladenTransportieren" />
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_VerladenTransportieren" targetRef="Task_ModulAufstellen" />
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_ModulAufstellen" targetRef="Gateway_PruefungLoopJoin" />
+    <bpmn:sequenceFlow id="Flow_Repeat_Pruefung" sourceRef="Gateway_FehlerLoopJoin" targetRef="Gateway_PruefungLoopJoin" />
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Gateway_PruefungLoopJoin" targetRef="Task_Funktionspruefung" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Task_Funktionspruefung" targetRef="Gateway_PruefungErfolgreich" />
+    <bpmn:sequenceFlow id="Flow_Pruefung_Ja" name="Ja" sourceRef="Gateway_PruefungErfolgreich" targetRef="Task_AbnahmeUnterzeichnen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${funktionspruefungOk}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Pruefung_Nein" name="Nein" sourceRef="Gateway_PruefungErfolgreich" targetRef="Gateway_Fehlerart" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Task_AbnahmeUnterzeichnen" targetRef="Task_StatusAktualisieren" />
+    <bpmn:sequenceFlow id="Flow_Fehler_Klein" name="Ja" sourceRef="Gateway_Fehlerart" targetRef="Task_FehlerVorOrtBeheben">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fehlerVorOrtBehebbar}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Fehler_Defekt" name="Nein" sourceRef="Gateway_Fehlerart" targetRef="Task_DefektServiceMelden" />
+    <bpmn:sequenceFlow id="Flow_Fehler_Defekt_Done" sourceRef="Task_DefektServiceMelden" targetRef="Gateway_FehlerLoopJoin" />
+    <bpmn:sequenceFlow id="Flow_Fehler_Klein_Done" sourceRef="Task_FehlerVorOrtBeheben" targetRef="Gateway_FehlerLoopJoin" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_StatusAktualisieren" targetRef="EndEvent_Uebergabe" />
+    <bpmn:userTask id="Task_AbnahmeUnterzeichnen" name="Abnahmeprotokoll unterzeichnen" camunda:assignee="demo" camunda:candidateGroups="aufstellteam">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="abnahmeUnterzeichnet" label="Abnahmeprotokoll vom Kunden unterzeichnet" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Pruefung_Ja</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Funktionspruefung" name="Funktionsprüfung  mit Kunden durchführen" camunda:assignee="demo" camunda:candidateGroups="aufstellteam">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="funktionspruefungOk" label="Funktionsprüfung mit Kunden erfolgreich?" type="boolean" defaultValue="true" />
+          <camunda:formField id="fehlerVorOrtBehebbar" label="Falls nicht erfolgreich: Fehler direkt vor Ort behebbar?" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ModulAufstellen" name="Office mit Strom und Netz aufstellen" camunda:assignee="demo" camunda:candidateGroups="aufstellteam">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="aufstellungAbgeschlossen" label="Strom und Netzwerk vor Ort angeschlossen" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_19to2j5" name="Freigabestatus übermitteln" camunda:assignee="demo" camunda:candidateGroups="technik">
+      <bpmn:documentation>Bestätigen Sie die technische Gesamtfreigabe für das Modul.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="pruefdatum" label="Prüfdatum" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="gesamtFreigabe" label="Technische Gesamtfreigabe erteilt" type="boolean" defaultValue="true" />
+          <camunda:formField id="abschlussbemerkung" label="Abschlussbemerkung (optional)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1veso51</bpmn:incoming>
+      <bpmn:outgoing>Flow_0yvepu2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_01gqdb9" name="Smart-Lock und Code prüfen" camunda:assignee="demo" camunda:candidateGroups="technik">
+      <bpmn:documentation>Prüfen Sie, ob Smart-Lock, Verriegelung und Zugangscode funktionieren, und tragen Sie den Code ein. Gültiger Soll-Zugangscode: 1234</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="soll_code" label="Vorgegebener Soll-Code (bitte testen und unten eintragen)" type="string" defaultValue="1234">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="lock_ID_approved" label="Smart-Lock und Verriegelung funktionsfähig" type="boolean" />
+          <camunda:formField id="zugangscode" label="Zugangscode" type="string" />
+          <camunda:formField id="bemerkung1" label="Bemerkung (optional)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05c7uxq</bpmn:incoming>
+      <bpmn:outgoing>Flow_1k7uk9a</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_1ejaoz8" name="WLAN-Verbindung testen" camunda:assignee="demo" camunda:candidateGroups="technik">
+      <bpmn:documentation>Bestätigen Sie, dass Router und Mobilfunk-Uplink aktiv sind, und tragen Sie Bandbreite und WLAN-Namen ein.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="internet_ID_approved" label="Router und Mobilfunk-Uplink aktiv / WLAN stabil" type="boolean" />
+          <camunda:formField id="bemerkung2" label="Bandbreite (Mbit/s)" type="long" />
+          <camunda:formField id="wlanname" label="WLAN-Name (SSID)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1k7uk9a</bpmn:incoming>
+      <bpmn:outgoing>Flow_0qyd2st</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_1cce1bi" name="Klimaanlage und Stromversorgung kontrollieren" camunda:assignee="demo" camunda:candidateGroups="technik">
+      <bpmn:documentation>Prüfen Sie Stromkreis, Steckdosen, Sicherungen, Heizung und Klimaanlage und halten Sie das Ergebnis fest.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="Strom_ID_approved" label="Stromkreis, Steckdosen und Sicherungen funktionsfähig" type="boolean" />
+          <camunda:formField id="Klimaanlage_ID_appoved" label="Heizung und Klimaanlage funktionsfähig" type="boolean" />
+          <camunda:formField id="bemerkung3" label="Prüfnotiz / Bemerkung (optional)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0qyd2st</bpmn:incoming>
+      <bpmn:outgoing>Flow_07xw78p</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_0musvbr" name="Küchenecke  überprüfen" camunda:assignee="demo" camunda:candidateGroups="technik">
+      <bpmn:documentation>Prüfen Sie Kühlschrank und Kaffeemaschine. Geben Sie an, ob Mängel vorliegen, und beschreiben Sie diese.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="kuechefunktion" label="Kühlschrank und Kaffeemaschine funktionsfähig" type="boolean" />
+          <camunda:formField id="maengelFestgestellt" label="Mängel festgestellt?" type="boolean" />
+          <camunda:formField id="fehlertext" label="Mängelbeschreibung (falls Ja)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07xw78p</bpmn:incoming>
+      <bpmn:outgoing>Flow_0w3lqtc</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_033b8cm" name="Mängel festgestellt?" default="Flow_1oz9jdw">
+      <bpmn:incoming>Flow_0w3lqtc</bpmn:incoming>
+      <bpmn:outgoing>Flow_1a3jefa</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1oz9jdw</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Activity_194zwqu" name="Reparatur durchführen oder Ersatzmodul zuweisen" camunda:assignee="demo" camunda:candidateGroups="technik">
+      <bpmn:documentation>Wählen Sie Reparatur oder Ersatzmodul. Erfassen Sie ggf. die neue Modul-ID und dokumentieren Sie die Arbeiten.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="fehlertext" label="Festgestellte Mängel" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="massnahme" label="Maßnahme *" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+            <camunda:value id="reparatur" name="Reparatur vor Ort durchgeführt" />
+            <camunda:value id="ersatzmodul" name="Ersatzmodul zugewiesen" />
+          </camunda:formField>
+          <camunda:formField id="neueModulId" label="Neue Modul-ID (falls Ersatzmodul)" type="enum">
+            <camunda:value id="DO-01" name="DO-01" />
+            <camunda:value id="DO-02" name="DO-02" />
+            <camunda:value id="DO-03" name="DO-03" />
+            <camunda:value id="DO-04" name="DO-04" />
+          </camunda:formField>
+          <camunda:formField id="durchgefuehrteArbeiten" label="Durchgeführte Arbeiten *" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+        <camunda:taskListener event="complete">
+          <camunda:script scriptFormat="javascript">
+var massnahme = task.getVariable("massnahme");
+var neueModulId = task.getVariable("neueModulId");
+if (massnahme == "ersatzmodul" &amp;&amp; neueModulId != null &amp;&amp; neueModulId != "") {
+  task.setVariable("modulId", neueModulId);
+}
+          </camunda:script>
+        </camunda:taskListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1a3jefa</bpmn:incoming>
+      <bpmn:outgoing>Flow_0t2lvja</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_1g37yuf">
+      <bpmn:incoming>Flow_1oz9jdw</bpmn:incoming>
+      <bpmn:incoming>Flow_0t2lvja</bpmn:incoming>
+      <bpmn:outgoing>Flow_0crt1dn</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Activity_0kqkcjz" name="Prüfprotokoll erstellen" camunda:assignee="demo" camunda:candidateGroups="technik">
+      <bpmn:documentation>Erfassen Sie das Prüfdatum und ergänzen Sie bei Bedarf eine Abschlussbemerkung.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="pruefdatum" label="Prüfdatum *" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="abschlussbemerkung" label="Abschlussbemerkung (optional)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0crt1dn</bpmn:incoming>
+      <bpmn:outgoing>Flow_1veso51</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_1veso51" sourceRef="Activity_0kqkcjz" targetRef="Activity_19to2j5" />
+    <bpmn:sequenceFlow id="Flow_1k7uk9a" sourceRef="Activity_01gqdb9" targetRef="Activity_1ejaoz8" />
+    <bpmn:sequenceFlow id="Flow_0qyd2st" sourceRef="Activity_1ejaoz8" targetRef="Activity_1cce1bi" />
+    <bpmn:sequenceFlow id="Flow_07xw78p" sourceRef="Activity_1cce1bi" targetRef="Activity_0musvbr" />
+    <bpmn:sequenceFlow id="Flow_0w3lqtc" sourceRef="Activity_0musvbr" targetRef="Gateway_033b8cm" />
+    <bpmn:sequenceFlow id="Flow_1a3jefa" name="Ja" sourceRef="Gateway_033b8cm" targetRef="Activity_194zwqu">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${maengelFestgestellt || !lock_ID_approved || zugangscode == null || zugangscode.trim() != '1234' || !internet_ID_approved || !Strom_ID_approved || !Klimaanlage_ID_appoved || !kuechefunktion}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1oz9jdw" name="Nein" sourceRef="Gateway_033b8cm" targetRef="Gateway_1g37yuf" />
+    <bpmn:sequenceFlow id="Flow_0t2lvja" sourceRef="Activity_194zwqu" targetRef="Gateway_1g37yuf" />
+    <bpmn:sequenceFlow id="Flow_0crt1dn" sourceRef="Gateway_1g37yuf" targetRef="Activity_0kqkcjz" />
+    <bpmn:sequenceFlow id="Flow_0yvepu2" sourceRef="Activity_19to2j5" targetRef="Gateway_Parallel_Join" />
+    <bpmn:userTask id="Activity_12veiu8" name="Termin planen" camunda:assignee="demo" camunda:candidateGroups="disposition">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="terminID" label="Wann soll es ankommen?" type="date" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_19enosq</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_WetterPruefen" name="Transportfähigkeit prüfen" camunda:assignee="demo" camunda:candidateGroups="logistik">
+      <bpmn:documentation>Prüfen Sie die Wetter- und Transportbedingungen für den Liefertermin.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="modulId" label="Modul-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="wetterWarnung" label="Warnung vor Unwetter?" type="boolean" defaultValue="false" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:userTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Wertschoepfung">
+    <bpmndi:BPMNPlane id="BPMNPlane_Wertschoepfung" bpmnElement="Collaboration_Wertschoepfung">
+      <bpmndi:BPMNShape id="Shape_Participant_DwarfOffice" bpmnElement="Participant_DwarfOffice" isHorizontal="true">
+        <dc:Bounds x="175" y="80" width="2535" height="1195" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Disposition" bpmnElement="Lane_Disposition" isHorizontal="true">
+        <dc:Bounds x="205" y="80" width="2505" height="145" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Technik" bpmnElement="Lane_Technik" isHorizontal="true">
+        <dc:Bounds x="205" y="225" width="2505" height="220" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Catering" bpmnElement="Lane_Catering" isHorizontal="true">
+        <dc:Bounds x="205" y="445" width="2505" height="215" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Logistik" bpmnElement="Lane_Logistik" isHorizontal="true">
+        <dc:Bounds x="205" y="660" width="2505" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Aufstellteam" bpmnElement="Lane_Aufstellteam" isHorizontal="true">
+        <dc:Bounds x="205" y="920" width="2505" height="355" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEvent" bpmnElement="StartEvent_AuftragBestaetigt">
+        <dc:Bounds x="267" y="122" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="234" y="165" width="101" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_OfficeZuweisen" bpmnElement="Task_OfficeZuweisen">
+        <dc:Bounds x="355" y="100" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_CateringGebucht" bpmnElement="Gateway_CateringGebucht" isMarkerVisible="true">
+        <dc:Bounds x="660" y="500" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="560" y="511.5" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Parallel_Split" bpmnElement="Gateway_Parallel_Split">
+        <dc:Bounds x="660" y="115" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="703" y="90" width="63" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CateringVorbereiten" bpmnElement="Task_CateringVorbereiten">
+        <dc:Bounds x="760" y="485" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_CateringJoin" bpmnElement="Gateway_CateringJoin" isMarkerVisible="true">
+        <dc:Bounds x="950" y="500" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Parallel_Join" bpmnElement="Gateway_Parallel_Join">
+        <dc:Bounds x="1060" y="500" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1048" y="557" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_WetterLoopJoin" bpmnElement="Gateway_WetterLoopJoin" isMarkerVisible="true">
+        <dc:Bounds x="1140" y="725" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_WetterWarnung" bpmnElement="Gateway_WetterWarnung" isMarkerVisible="true">
+        <dc:Bounds x="1415" y="725" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1409" y="686" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_TerminVerschieben" bpmnElement="Task_TerminVerschieben">
+        <dc:Bounds x="1380" y="812" width="120" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_VerladenTransportieren" bpmnElement="Task_VerladenTransportieren">
+        <dc:Bounds x="1535" y="720" width="130" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_PruefungLoopJoin" bpmnElement="Gateway_PruefungLoopJoin" isMarkerVisible="true">
+        <dc:Bounds x="1835" y="975" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_PruefungErfolgreich" bpmnElement="Gateway_PruefungErfolgreich" isMarkerVisible="true">
+        <dc:Bounds x="2125" y="975" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2108" y="937" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Fehlerart" bpmnElement="Gateway_Fehlerart" isMarkerVisible="true">
+        <dc:Bounds x="2125" y="1120" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2066" y="1130" width="68" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_DefektServiceMelden" bpmnElement="Task_DefektServiceMelden">
+        <dc:Bounds x="2330" y="1065" width="120" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_FehlerVorOrtBeheben" bpmnElement="Task_FehlerVorOrtBeheben">
+        <dc:Bounds x="2335" y="1155" width="110" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_FehlerLoopJoin" bpmnElement="Gateway_FehlerLoopJoin" isMarkerVisible="true">
+        <dc:Bounds x="2505" y="1120" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_StatusAktualisieren" bpmnElement="Task_StatusAktualisieren">
+        <dc:Bounds x="2470" y="960" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEvent" bpmnElement="EndEvent_Uebergabe">
+        <dc:Bounds x="2642" y="982" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2601" y="931" width="98" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0vzjaqv_di" bpmnElement="Task_AbnahmeUnterzeichnen">
+        <dc:Bounds x="2250" y="960" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0g33rr5_di" bpmnElement="Task_Funktionspruefung">
+        <dc:Bounds x="1940" y="960" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0yhvuba_di" bpmnElement="Task_ModulAufstellen">
+        <dc:Bounds x="1670" y="960" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0gym327" bpmnElement="Activity_19to2j5">
+        <dc:Bounds x="1980" y="240" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0a751jd" bpmnElement="Activity_01gqdb9">
+        <dc:Bounds x="955" y="240" width="110" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1k7m6tf" bpmnElement="Activity_1ejaoz8">
+        <dc:Bounds x="1095" y="240" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1faymtp" bpmnElement="Activity_1cce1bi">
+        <dc:Bounds x="1235" y="240" width="110" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_06w9hpo" bpmnElement="Activity_0musvbr">
+        <dc:Bounds x="1375" y="240" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1enb3i0" bpmnElement="Gateway_033b8cm" isMarkerVisible="true">
+        <dc:Bounds x="1530" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1526" y="222" width="59" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0b7c5s3" bpmnElement="Activity_194zwqu">
+        <dc:Bounds x="1610" y="335" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0vmmwzw" bpmnElement="Gateway_1g37yuf" isMarkerVisible="true">
+        <dc:Bounds x="1755" y="255" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0hz03ga" bpmnElement="Activity_0kqkcjz">
+        <dc:Bounds x="1835" y="240" width="110" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1hfmh10_di" bpmnElement="Activity_12veiu8">
+        <dc:Bounds x="515" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0tieww7_di" bpmnElement="Task_WetterPruefen">
+        <dc:Bounds x="1230" y="710" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_01" bpmnElement="Flow_01">
+        <di:waypoint x="303" y="140" />
+        <di:waypoint x="355" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_02" bpmnElement="Flow_02">
+        <di:waypoint x="475" y="140" />
+        <di:waypoint x="515" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_To_CateringCheck" bpmnElement="Flow_To_CateringCheck">
+        <di:waypoint x="685" y="165" />
+        <di:waypoint x="685" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Catering_Ja" bpmnElement="Flow_Catering_Ja">
+        <di:waypoint x="710" y="525" />
+        <di:waypoint x="760" y="525" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="729" y="507" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Catering_Nein" bpmnElement="Flow_Catering_Nein">
+        <di:waypoint x="685" y="550" />
+        <di:waypoint x="685" y="605" />
+        <di:waypoint x="975" y="605" />
+        <di:waypoint x="975" y="550" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="818" y="587" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19enosq_di" bpmnElement="Flow_19enosq">
+        <di:waypoint x="615" y="140" />
+        <di:waypoint x="660" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05c7uxq_di" bpmnElement="Flow_05c7uxq">
+        <di:waypoint x="710" y="140" />
+        <di:waypoint x="785" y="140" />
+        <di:waypoint x="785" y="280" />
+        <di:waypoint x="955" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_After_Catering" bpmnElement="Flow_After_Catering">
+        <di:waypoint x="890" y="525" />
+        <di:waypoint x="950" y="525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_From_Catering" bpmnElement="Flow_From_Catering">
+        <di:waypoint x="1000" y="525" />
+        <di:waypoint x="1060" y="525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_To_Wetter" bpmnElement="Flow_To_Wetter">
+        <di:waypoint x="1110" y="525" />
+        <di:waypoint x="1165" y="525" />
+        <di:waypoint x="1165" y="725" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_03" bpmnElement="Flow_03">
+        <di:waypoint x="1190" y="750" />
+        <di:waypoint x="1230" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_04" bpmnElement="Flow_04">
+        <di:waypoint x="1330" y="750" />
+        <di:waypoint x="1415" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Repeat_Wetter" bpmnElement="Flow_Repeat_Wetter">
+        <di:waypoint x="1380" y="850" />
+        <di:waypoint x="1165" y="850" />
+        <di:waypoint x="1165" y="775" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Wetter_Ja" bpmnElement="Flow_Wetter_Ja">
+        <di:waypoint x="1440" y="775" />
+        <di:waypoint x="1440" y="812" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1454" y="784" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Wetter_Nein" bpmnElement="Flow_Wetter_Nein">
+        <di:waypoint x="1465" y="750" />
+        <di:waypoint x="1535" y="750" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1463" y="734" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_05" bpmnElement="Flow_05">
+        <di:waypoint x="1665" y="760" />
+        <di:waypoint x="1730" y="760" />
+        <di:waypoint x="1730" y="960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_06" bpmnElement="Flow_06">
+        <di:waypoint x="1770" y="1000" />
+        <di:waypoint x="1835" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Repeat_Pruefung" bpmnElement="Flow_Repeat_Pruefung">
+        <di:waypoint x="2550" y="1150" />
+        <di:waypoint x="2550" y="1240" />
+        <di:waypoint x="1860" y="1240" />
+        <di:waypoint x="1860" y="1025" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_07" bpmnElement="Flow_07">
+        <di:waypoint x="1885" y="1000" />
+        <di:waypoint x="1940" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_08" bpmnElement="Flow_08">
+        <di:waypoint x="2040" y="1000" />
+        <di:waypoint x="2125" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Pruefung_Ja" bpmnElement="Flow_Pruefung_Ja">
+        <di:waypoint x="2175" y="1000" />
+        <di:waypoint x="2250" y="1000" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2207" y="982" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Pruefung_Nein" bpmnElement="Flow_Pruefung_Nein">
+        <di:waypoint x="2150" y="1025" />
+        <di:waypoint x="2150" y="1120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2158" y="1063" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_09" bpmnElement="Flow_09">
+        <di:waypoint x="2350" y="1000" />
+        <di:waypoint x="2470" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Fehler_Klein" bpmnElement="Flow_Fehler_Klein">
+        <di:waypoint x="2150" y="1170" />
+        <di:waypoint x="2150" y="1190" />
+        <di:waypoint x="2335" y="1190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2217" y="1172" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Fehler_Defekt" bpmnElement="Flow_Fehler_Defekt">
+        <di:waypoint x="2175" y="1145" />
+        <di:waypoint x="2233" y="1145" />
+        <di:waypoint x="2233" y="1100" />
+        <di:waypoint x="2330" y="1100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2182" y="1128" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Fehler_Defekt_Done" bpmnElement="Flow_Fehler_Defekt_Done">
+        <di:waypoint x="2450" y="1100" />
+        <di:waypoint x="2530" y="1100" />
+        <di:waypoint x="2530" y="1120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Fehler_Klein_Done" bpmnElement="Flow_Fehler_Klein_Done">
+        <di:waypoint x="2445" y="1190" />
+        <di:waypoint x="2530" y="1190" />
+        <di:waypoint x="2530" y="1170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="2590" y="1000" />
+        <di:waypoint x="2642" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_197n4sb" bpmnElement="Flow_1veso51">
+        <di:waypoint x="1945" y="280" />
+        <di:waypoint x="1980" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1mfmx3x" bpmnElement="Flow_1k7uk9a">
+        <di:waypoint x="1065" y="280" />
+        <di:waypoint x="1095" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1cvodgj" bpmnElement="Flow_0qyd2st">
+        <di:waypoint x="1205" y="280" />
+        <di:waypoint x="1235" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1jzzi4c" bpmnElement="Flow_07xw78p">
+        <di:waypoint x="1345" y="280" />
+        <di:waypoint x="1375" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_02i6m2q" bpmnElement="Flow_0w3lqtc">
+        <di:waypoint x="1495" y="280" />
+        <di:waypoint x="1530" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0uopu15" bpmnElement="Flow_1a3jefa">
+        <di:waypoint x="1555" y="305" />
+        <di:waypoint x="1555" y="375" />
+        <di:waypoint x="1610" y="375" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1564" y="330" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1uvstzq" bpmnElement="Flow_1oz9jdw">
+        <di:waypoint x="1580" y="280" />
+        <di:waypoint x="1755" y="280" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1656" y="262" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_06upgu1" bpmnElement="Flow_0t2lvja">
+        <di:waypoint x="1730" y="375" />
+        <di:waypoint x="1780" y="375" />
+        <di:waypoint x="1780" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_145fuuo" bpmnElement="Flow_0crt1dn">
+        <di:waypoint x="1805" y="280" />
+        <di:waypoint x="1835" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0yvepu2_di" bpmnElement="Flow_0yvepu2">
+        <di:waypoint x="2030" y="320" />
+        <di:waypoint x="2030" y="470" />
+        <di:waypoint x="1085" y="470" />
+        <di:waypoint x="1085" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Participant_Kunde" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="160" y="1350" width="2550" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_MF_Funktionspruefung" bpmnElement="MessageFlow_Funktionspruefung">
+        <di:waypoint x="2000" y="1350" />
+        <di:waypoint x="2000" y="1040" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2011" y="1292" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Abnahme" bpmnElement="MessageFlow_Abnahme">
+        <di:waypoint x="2310" y="1350" />
+        <di:waypoint x="2310" y="1040" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2319" y="1292" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Uebergabe" bpmnElement="MessageFlow_Uebergabe">
+        <di:waypoint x="2660" y="1018" />
+        <di:waypoint x="2660" y="1350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2670" y="1292" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
