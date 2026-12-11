@@ -51,7 +51,7 @@
           </camunda:formField>
           <camunda:formField id="auftragsnummer" label="Auftrags- / Mietnummer" type="string">
             <camunda:validation>
-              <camunda:constraint name="required" />
+              <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
           <camunda:formField id="einsatzort" label="Einsatzort / Standort" type="string">
@@ -59,12 +59,32 @@
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="geraetOderObjekt" label="Betroffenes Gerät / Mietobjekt" type="string">
+          <camunda:formField id="anliegen" label="Anliegen" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="anliegen" label="Anliegen" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="kundennummer" label="Kundenummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefonnummer" label="Telefonnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="dringlichkeit" label="Dringlichkeit" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="fallart" label="Fallart" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
@@ -77,23 +97,52 @@
       <bpmn:documentation>Prüft die eingegangene Service-Anfrage gegen Miet- und Auftragsdaten, legt die Fallart fest, schätzt die Dringlichkeit ein und gibt innerhalb von 2 Stunden Rückmeldung.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="fallart" label="Fallart" type="enum">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="fallart" label="Fallart" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="anliegen" label="Anliegen" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="prüfergebnis" label="Pürfergebnis" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
-            <camunda:value id="Technische Stoerung" name="Technische Stoerung" />
-            <camunda:value id="Umzug" name="Umzug" />
-            <camunda:value id="Catering" name="Catering" />
           </camunda:formField>
           <camunda:formField id="dringlichkeit" label="Dringlichkeit" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
-            <camunda:value id="Niedrig" name="Niedrig" />
-            <camunda:value id="Mittel" name="Mittel" />
-            <camunda:value id="Hoch" name="Hoch" />
           </camunda:formField>
-          <camunda:formField id="pruefKommentar" label="Prüfkommentar" type="string">
+          <camunda:formField id="kundenkontakt" label="Kundenkontakt erfolgt" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
@@ -113,16 +162,38 @@
       <bpmn:documentation>Versucht, die gemeldete technische Störung per Fernwartung zu beheben, und dokumentiert das Ergebnis.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="stoerung_behoben" label="Störung per Remote-Hilfe behoben" type="boolean">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftargsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="störungsart" label="Art der Störung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="problembeschreibung" label="Beschreibung des Problems" type="string" />
+          <camunda:formField id="durchgeführteMaßnahmen" label="Durchgeführter Maßnahmen" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="remoteNotizen" label="Remote-Notizen" type="string">
+          <camunda:formField id="ergebnis" label="Ergebnis der Hilfe" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
+          <camunda:formField id="zusatzbemerkungen" label="Zusätzliche Bemerkungen" type="string" />
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_03pr1xn</bpmn:incoming>
@@ -148,6 +219,7 @@
       <bpmn:incoming>Flow_197z4bn</bpmn:incoming>
       <bpmn:outgoing>Flow_1jgy52d</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_SubVorOrt" name="Vor-Ort-Einsatz gestartet">
+        <bpmn:extensionElements />
         <bpmn:outgoing>Flow_Sub_01</bpmn:outgoing>
       </bpmn:startEvent>
       <bpmn:userTask id="Activity_Sub_SlackVerfuegbarkeit" name="Verfügbarkeit per Slack prüfen und Techniker benachrichtigen">
@@ -164,6 +236,16 @@
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
+            <camunda:formField id="technikerVerfügbar" label="Techniker verfügbar" type="boolean">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="technikerName" label="Techniker Name" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
           </camunda:formData>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_Sub_01</bpmn:incoming>
@@ -173,16 +255,38 @@
         <bpmn:documentation>Plant den verfügbaren Servicetechniker und den Einsatztermin für den Vor-Ort-Einsatz ein.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="technikerName" label="Servicetechniker" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="störungsart" label="Art der Störung" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="einsatzort" label="Einsatzort" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="verfügbarerServicetechniker" label="Verfügbarer Servicetechniker" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="einsatzTermin" label="Einsatztermin" type="string">
+            <camunda:formField id="einsatztermin" label="Geplanter Einsatztermin" type="date">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
+            <camunda:formField id="einsatzzeit" label="Geplante Einsatzzeit" type="string" />
+            <camunda:formField id="bemerkungen" label="Bemerkungen" type="string" />
           </camunda:formData>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_Sub_02</bpmn:incoming>
@@ -192,15 +296,35 @@
         <bpmn:documentation>Führt die Anreise zum Einsatzort durch, erstellt die Fehlerdiagnose vor Ort und bestätigt den Vor-Ort-Einsatz.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="vorOrtErledigt" label="Vor Ort erledigt" type="boolean">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="gemeldeteStörung" label="gemeldete Störung" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="bisherigerEinsatzort" label="Bisheriger Einsatzort" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="ankunftszeit" label="Ankunftszeit" type="string" />
+            <camunda:formField id="ankunftsdatum" label="Ankunftsdatum" type="date" />
+            <camunda:formField id="fehlerdiagnosErgebnis" label="Ergebnis der Fehlerdiagnose" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="fehlerDiagnose" label="Fehlerdiagnose vor Ort" type="string">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
+            <camunda:formField id="benötigteErsatzteile" label="Benötigte Erstazteile" type="string">
+              <camunda:validation />
             </camunda:formField>
           </camunda:formData>
         </bpmn:extensionElements>
@@ -211,11 +335,33 @@
         <bpmn:documentation>Behebt den festgestellten Defekt bzw. tauscht betroffene Komponenten aus.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="reparaturMassnahmen" label="Durchgeführte Maßnahmen" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="defektart" label="Art des Defekts" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="fehlerdiagnoseErgebnis" label="Ergebnis der Fehlerdiagnose" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="reperaturmaßnahmen" label="Durchgeführte Repearurmaßnahmen" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
+            <camunda:formField id="verwendeteErsatzteile" label="Verwendete Ersatzteile" type="string" />
+            <camunda:formField id="reperaturstatus" label="Reperaturstatus" type="enum">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="bemerkungen" label="Bemerkungen" type="string" />
           </camunda:formData>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_ToReparatur</bpmn:incoming>
@@ -225,7 +371,33 @@
         <bpmn:documentation>Prüft die Funktionsfähigkeit nach der Reparatur und hält das Testergebnis fest.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="funktionstestErfolgreich" label="Funktionstest erfolgreich" type="boolean">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="betroffenesGerät" label="Betroffenes Gerät" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="durchgeführteReperatur" label="Durchgeführte Reperatur" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="problembeschreibung" label="Beschreibung des Problems" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="testergebnis" label="Testergebnis" type="enum">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="weitereMaßnahmen" label="Weitere Maßnahmen" type="enum" />
+            <camunda:formField id="feststellungen" label="Feststellungen" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
@@ -239,12 +411,45 @@
         <bpmn:documentation>Erfasst den abschließenden Servicebericht inklusive Abschlussstatus zur Rückgabe an den Hauptprozess.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
-            <camunda:formField id="serviceberichtText" label="Servicebericht" type="string">
+            <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string">
+              <camunda:validation>
+                <camunda:constraint name="readonly" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="ergebnis" label="Ergebnis des Funktionstests" type="enum">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="vorOrtAbschlussStatus" label="Abschlussstatus Vor-Ort-Einsatz" type="string">
+            <camunda:formField id="einsatzdatum" label="Datum des Einsatzes" type="date">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="durchgeführteArbeiten" label="Durchgefügrte Arbeiten" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="verwendeteErsatzteile" label="Verwendetete Ersatzteile" type="string">
+              <camunda:validation />
+            </camunda:formField>
+            <camunda:formField id="störungBehoben" label="Störung behoben" type="enum">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
@@ -269,16 +474,18 @@
       <bpmn:documentation>Prüft und stimmt Stellplatz, Zufahrt, LKW-Aufstellung und Umzugsdetails ab.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="stellplatzFreigegeben" label="Stellplatz und LKW-Aufstellung freigegeben" type="boolean">
+          <camunda:formField id="stellplatzAbgestimmt" label="Stellplatz abgestimmt" type="boolean">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="umzugTermin" label="Umzugstermin" type="string">
+          <camunda:formField id="zufahrtFreigegeben" label="Zufahrt freigegeben" type="boolean">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
+          <camunda:formField id="lkwAufstellung" label="LKW Aufstellung" type="string" />
+          <camunda:formField id="abstimmungNotizen" label="Abstimmung Notizen" type="string" />
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_004a3xv</bpmn:incoming>
@@ -288,16 +495,46 @@
       <bpmn:documentation>Stimmt Liefertermin, Umfang und Ablauf der Catering-Leistung mit internem Personal oder externen Catering-Partnern ab.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="cateringDatum" label="Catering-Datum" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="gewünschteZeit" label="Gewünschte Zeit" type="string" />
+          <camunda:formField id="gewünschterLiefertermin" label="Gewünschter Liefertermin" type="date">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="cateringFreigegeben" label="Catering freigegeben" type="boolean">
+          <camunda:formField id="zuständigkeit" label="Zuständigkeit" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
+          <camunda:formField id="koordinationsstatus" label="Koordinationsstatus" type="enum">
+            <camunda:validation />
+          </camunda:formField>
+          <camunda:formField id="zusatzAngaben" label="Angaben zur zusätzlichen Lieferung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="bemerkungen" label="Bemerkungen" type="string" />
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1qz4no6</bpmn:incoming>
@@ -314,16 +551,42 @@
       <bpmn:documentation>Dokumentiert die endgültige Lösung oder das Ergebnis des Service-Vorgangs als Grundlage für den Abschluss und die Rückmeldung an den Kunden.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="loseung" label="Lösung" type="string">
+          <camunda:formField id="ticketnummer" label="Ticketnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="fallart" label="Fallart" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ergebnis" label="Ergebis des Servicefalls" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="abschlussStatus" label="Abschlussstatus" type="string">
+          <camunda:formField id="abschlussdatum" label="Abschlussdatum" type="date">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
+          <camunda:formField id="lösungen" label="Durchgeführte Lösungen" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="interneBemerkungen" label="Interne Bemerkungen" type="string" />
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1o1gtaf</bpmn:incoming>
