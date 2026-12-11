@@ -10,49 +10,99 @@
   <bpmn:process id="Process_Service" name="Serviceprozess" isExecutable="true" camunda:historyTimeToLive="30">
     <bpmn:laneSet id="LaneSet_1euwyq3">
       <bpmn:lane id="Lane_0us87ku" name="Support">
-        <bpmn:flowNodeRef>Activity_080gbg3</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_080gbg3</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0sj833n</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1a93127</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_1ny1k54</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_0jj7u8v</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_0oryjp5</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_197lflt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0jj7u8v</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1b9i7ez</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0oryjp5</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_0glcutw" name="Servicetechniker">
-        <bpmn:flowNodeRef>Activity_0whcvq9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_VorOrtEinsatz</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_13lr0z1" name="Disposition">
         <bpmn:flowNodeRef>Activity_1dmpyu0</bpmn:flowNodeRef>
-        <bpmn:childLaneSet id="LaneSet_19xoby5" />
       </bpmn:lane>
       <bpmn:lane id="Lane_0o9iodi" name="Catering">
         <bpmn:flowNodeRef>Activity_18xu0vb</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:userTask id="Activity_080gbg3" name="Anliegen prüfen und Dringlichkeit einschätzen">
-      <bpmn:documentation>Prüft die Anfrage und legt die Fallart fest.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Service-Anfrage eingegangen">
+      <bpmn:documentation>Kunde übermittelt über das Startformular sein Anliegen sowie Miet-, Auftrags- und Standortdaten.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="fallart" type="string" />
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="email" label="E-Mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftrags- / Mietnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzort" label="Einsatzort / Standort" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="geraetOderObjekt" label="Betroffenes Gerät / Mietobjekt" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="anliegen" label="Anliegen" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_0iqq6n6</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Activity_080gbg3" name="Anliegen prüfen und Dringlichkeit einschätzen">
+      <bpmn:documentation>Prüft die eingegangene Service-Anfrage gegen Miet- und Auftragsdaten, legt die Fallart fest, schätzt die Dringlichkeit ein und gibt innerhalb von 2 Stunden Rückmeldung.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="fallart" label="Fallart" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+            <camunda:value id="Technische Stoerung" name="Technische Stoerung" />
+            <camunda:value id="Umzug" name="Umzug" />
+            <camunda:value id="Catering" name="Catering" />
+          </camunda:formField>
+          <camunda:formField id="dringlichkeit" label="Dringlichkeit" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+            <camunda:value id="Niedrig" name="Niedrig" />
+            <camunda:value id="Mittel" name="Mittel" />
+            <camunda:value id="Hoch" name="Hoch" />
+          </camunda:formField>
+          <camunda:formField id="pruefKommentar" label="Prüfkommentar" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0iqq6n6</bpmn:incoming>
       <bpmn:outgoing>Flow_1xnlfcn</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:startEvent id="StartEvent_1" name="Service-Anfrage eingegangen">
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="firmenname" type="string" />
-          <camunda:formField id="ansprechperson" type="string" />
-          <camunda:formField id="email" type="string" />
-          <camunda:formField id="einsatzort" type="string" />
-          <camunda:formField id="anliegen" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
-      <bpmn:outgoing>Flow_0iqq6n6</bpmn:outgoing>
-    </bpmn:startEvent>
     <bpmn:exclusiveGateway id="Gateway_0sj833n" name="Fallart?">
       <bpmn:incoming>Flow_1xnlfcn</bpmn:incoming>
       <bpmn:outgoing>Flow_03pr1xn</bpmn:outgoing>
@@ -60,10 +110,19 @@
       <bpmn:outgoing>Flow_1qz4no6</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:userTask id="Activity_1a93127" name="Remote-Hilfe durchführen">
-      <bpmn:documentation>Der Support-Mitarbeiter versucht, die technische Störung per Fernwartung zu beheben, und hält fest, ob die Störung behoben werden konnte.</bpmn:documentation>
+      <bpmn:documentation>Versucht, die gemeldete technische Störung per Fernwartung zu beheben, und dokumentiert das Ergebnis.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="stoerung_behoben" type="boolean" />
+          <camunda:formField id="stoerung_behoben" label="Störung per Remote-Hilfe behoben" type="boolean">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="remoteNotizen" label="Remote-Notizen" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_03pr1xn</bpmn:incoming>
@@ -74,55 +133,176 @@
       <bpmn:outgoing>Flow_1v8p2fg</bpmn:outgoing>
       <bpmn:outgoing>Flow_197z4bn</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Activity_18xu0vb" name="Catering-Lieferung koordinieren">
-      <bpmn:documentation>Stimmt Liefertermin, Umfang und Ablauf der Catering-Leistung mit dem Kunden und dem Catering-Bereich ab.</bpmn:documentation>
+    <bpmn:subProcess id="SubProcess_VorOrtEinsatz" name="Vor-Ort-Technikereinsatz und Störungsbehebung">
+      <bpmn:documentation>Ausgelagerter Subprozess für den Vor-Ort-Technikereinsatz inklusive Slack-Verfügbarkeitsprüfung, Disposition, Diagnose, Reparatur, Funktionstest und Servicebericht.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="subAuftragsnummer">${auftragsnummer}</camunda:inputParameter>
+          <camunda:inputParameter name="subEinsatzort">${einsatzort}</camunda:inputParameter>
+          <camunda:inputParameter name="subGeraet">${geraetOderObjekt}</camunda:inputParameter>
+          <camunda:inputParameter name="subDringlichkeit">${dringlichkeit}</camunda:inputParameter>
+          <camunda:outputParameter name="serviceberichtText">${serviceberichtText}</camunda:outputParameter>
+          <camunda:outputParameter name="vorOrtAbschlussStatus">${vorOrtAbschlussStatus}</camunda:outputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_197z4bn</bpmn:incoming>
+      <bpmn:outgoing>Flow_1jgy52d</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_SubVorOrt" name="Vor-Ort-Einsatz gestartet">
+        <bpmn:outgoing>Flow_Sub_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="Activity_Sub_SlackVerfuegbarkeit" name="Verfügbarkeit per Slack prüfen und Techniker benachrichtigen">
+        <bpmn:documentation>Prüft über Slack die Verfügbarkeit der Servicetechniker, benachrichtigt den passenden Techniker und berücksichtigt bei hoher Dringlichkeit die 24-Stunden-Frist.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="slackBenachrichtigt" label="Techniker über Slack geprüft und benachrichtigt" type="boolean">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="frist24hEingehalten" label="24-Stunden-Frist bei Dringlichkeit eingeplant" type="boolean">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Sub_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_02</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Activity_Disponieren" name="Techniker disponieren">
+        <bpmn:documentation>Plant den verfügbaren Servicetechniker und den Einsatztermin für den Vor-Ort-Einsatz ein.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="technikerName" label="Servicetechniker" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="einsatzTermin" label="Einsatztermin" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Sub_02</bpmn:incoming>
+        <bpmn:outgoing>Flow_ToAnreise</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Activity_AnreiseDiagnose" name="Anreise und Fehlerdiagnose vor Ort">
+        <bpmn:documentation>Führt die Anreise zum Einsatzort durch, erstellt die Fehlerdiagnose vor Ort und bestätigt den Vor-Ort-Einsatz.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="vorOrtErledigt" label="Vor Ort erledigt" type="boolean">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="fehlerDiagnose" label="Fehlerdiagnose vor Ort" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_ToAnreise</bpmn:incoming>
+        <bpmn:outgoing>Flow_ToReparatur</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Activity_DefektReparieren" name="Defekt reparieren">
+        <bpmn:documentation>Behebt den festgestellten Defekt bzw. tauscht betroffene Komponenten aus.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="reparaturMassnahmen" label="Durchgeführte Maßnahmen" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_ToReparatur</bpmn:incoming>
+        <bpmn:outgoing>Flow_ToFunktionstest</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Activity_Funktionstest" name="Abschließenden Funktionstest durchführen">
+        <bpmn:documentation>Prüft die Funktionsfähigkeit nach der Reparatur und hält das Testergebnis fest.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="funktionstestErfolgreich" label="Funktionstest erfolgreich" type="boolean">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_ToFunktionstest</bpmn:incoming>
+        <bpmn:outgoing>Flow_ToServicebericht</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Activity_Servicebericht" name="Servicebericht erfassen">
+        <bpmn:documentation>Erfasst den abschließenden Servicebericht inklusive Abschlussstatus zur Rückgabe an den Hauptprozess.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="serviceberichtText" label="Servicebericht" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="vorOrtAbschlussStatus" label="Abschlussstatus Vor-Ort-Einsatz" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_ToServicebericht</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_End</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_SubVorOrt" name="Vor-Ort-Einsatz beendet">
+        <bpmn:incoming>Flow_Sub_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub_01" sourceRef="StartEvent_SubVorOrt" targetRef="Activity_Sub_SlackVerfuegbarkeit" />
+      <bpmn:sequenceFlow id="Flow_Sub_02" sourceRef="Activity_Sub_SlackVerfuegbarkeit" targetRef="Activity_Disponieren" />
+      <bpmn:sequenceFlow id="Flow_ToAnreise" sourceRef="Activity_Disponieren" targetRef="Activity_AnreiseDiagnose" />
+      <bpmn:sequenceFlow id="Flow_ToReparatur" sourceRef="Activity_AnreiseDiagnose" targetRef="Activity_DefektReparieren" />
+      <bpmn:sequenceFlow id="Flow_ToFunktionstest" sourceRef="Activity_DefektReparieren" targetRef="Activity_Funktionstest" />
+      <bpmn:sequenceFlow id="Flow_ToServicebericht" sourceRef="Activity_Funktionstest" targetRef="Activity_Servicebericht" />
+      <bpmn:sequenceFlow id="Flow_Sub_End" sourceRef="Activity_Servicebericht" targetRef="EndEvent_SubVorOrt" />
+    </bpmn:subProcess>
+    <bpmn:userTask id="Activity_1dmpyu0" name="Stellplatz, Zufahrt und LKW-Aufstellung abstimmen">
+      <bpmn:documentation>Prüft und stimmt Stellplatz, Zufahrt, LKW-Aufstellung und Umzugsdetails ab.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="cateringDatum" type="string" />
-          <camunda:formField id="cateringFreigegeben" type="boolean" />
+          <camunda:formField id="stellplatzFreigegeben" label="Stellplatz und LKW-Aufstellung freigegeben" type="boolean">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="umzugTermin" label="Umzugstermin" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_004a3xv</bpmn:incoming>
+      <bpmn:outgoing>Flow_1l8vaf5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_18xu0vb" name="Catering-Lieferung koordinieren">
+      <bpmn:documentation>Stimmt Liefertermin, Umfang und Ablauf der Catering-Leistung mit internem Personal oder externen Catering-Partnern ab.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="cateringDatum" label="Catering-Datum" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="cateringFreigegeben" label="Catering freigegeben" type="boolean">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1qz4no6</bpmn:incoming>
       <bpmn:outgoing>Flow_026waxe</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:sequenceFlow id="Flow_0iqq6n6" sourceRef="StartEvent_1" targetRef="Activity_080gbg3" />
-    <bpmn:sequenceFlow id="Flow_1xnlfcn" sourceRef="Activity_080gbg3" targetRef="Gateway_0sj833n" />
-    <bpmn:sequenceFlow id="Flow_03pr1xn" name="Technische Störung" sourceRef="Gateway_0sj833n" targetRef="Activity_1a93127">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "technische_stoerung"}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_004a3xv" name="Umzug" sourceRef="Gateway_0sj833n" targetRef="Activity_1dmpyu0">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "umzug"}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_1qz4no6" name="Catering" sourceRef="Gateway_0sj833n" targetRef="Activity_18xu0vb">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "catering"}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_1e1g6k5" sourceRef="Activity_1a93127" targetRef="Gateway_1ny1k54" />
-    <bpmn:sequenceFlow id="Flow_1v8p2fg" name="ja" sourceRef="Gateway_1ny1k54" targetRef="Gateway_197lflt">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stoerung_behoben == true}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_197z4bn" name="nein" sourceRef="Gateway_1ny1k54" targetRef="Activity_0whcvq9">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stoerung_behoben == false}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_026waxe" sourceRef="Activity_18xu0vb" targetRef="Gateway_197lflt" />
-    <bpmn:sequenceFlow id="Flow_1l8vaf5" sourceRef="Activity_1dmpyu0" targetRef="Gateway_197lflt" />
-    <bpmn:sequenceFlow id="Flow_1jgy52d" sourceRef="Activity_0whcvq9" targetRef="Gateway_197lflt" />
-    <bpmn:sequenceFlow id="Flow_1o1gtaf" sourceRef="Gateway_197lflt" targetRef="Activity_0jj7u8v" />
-    <bpmn:sequenceFlow id="Flow_0nhvgr2" sourceRef="Activity_0jj7u8v" targetRef="Activity_1b9i7ez" />
-    <bpmn:sequenceFlow id="Flow_1d274wb" sourceRef="Activity_1b9i7ez" targetRef="Event_0oryjp5" />
-    <bpmn:userTask id="Activity_0jj7u8v" name="Lösung dokumentieren">
-      <bpmn:documentation>Dokumentiert die endgültige Lösung oder das Ergebnis des Service-Vorgangs als Grundlage für den Abschluss und die Rückmeldung an den Kunden.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="loseung" type="string" />
-          <camunda:formField id="abschlussStatus" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1o1gtaf</bpmn:incoming>
-      <bpmn:outgoing>Flow_0nhvgr2</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:endEvent id="Event_0oryjp5" name="Servicefall abgeschlossen">
-      <bpmn:incoming>Flow_1d274wb</bpmn:incoming>
-    </bpmn:endEvent>
     <bpmn:exclusiveGateway id="Gateway_197lflt">
       <bpmn:incoming>Flow_1v8p2fg</bpmn:incoming>
       <bpmn:incoming>Flow_026waxe</bpmn:incoming>
@@ -130,217 +310,309 @@
       <bpmn:incoming>Flow_1jgy52d</bpmn:incoming>
       <bpmn:outgoing>Flow_1o1gtaf</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Activity_1dmpyu0" name="Stellplatz, Zufahrt und LKW-Aufstellung abstimmen">
-      <bpmn:documentation>Prüft und stimmt den neuen Stellplatz bzw. die Umzugsdetails für das mobile Mini-Büro ab.</bpmn:documentation>
+    <bpmn:userTask id="Activity_0jj7u8v" name="Lösung dokumentieren">
+      <bpmn:documentation>Dokumentiert die endgültige Lösung oder das Ergebnis des Service-Vorgangs als Grundlage für den Abschluss und die Rückmeldung an den Kunden.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="stellplatzFreigegeben" type="boolean" />
-          <camunda:formField id="umzugTermin" type="string" />
+          <camunda:formField id="loseung" label="Lösung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="abschlussStatus" label="Abschlussstatus" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_004a3xv</bpmn:incoming>
-      <bpmn:outgoing>Flow_1l8vaf5</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:userTask id="Activity_0whcvq9" name="Vor-Ort-Einsatz durchführen">
-      <bpmn:documentation>Koordiniert und führt den technischen Vor-Ort-Einsatz beim Kunden durch, falls die Fernwartung nicht erfolgreich war.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="vorOrtErledigt" type="boolean" />
-          <camunda:formField id="einsatzBericht" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_197z4bn</bpmn:incoming>
-      <bpmn:outgoing>Flow_1jgy52d</bpmn:outgoing>
+      <bpmn:incoming>Flow_1o1gtaf</bpmn:incoming>
+      <bpmn:outgoing>Flow_0nhvgr2</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Activity_1b9i7ez" name="Statusbenachrichtigung an Kunden senden">
-      <bpmn:documentation>Bereitet die abschließende Rückmeldung an den Kunden über den Service-Vorgang vor.</bpmn:documentation>
+      <bpmn:documentation>Sendet die abschließende Rückmeldung bzw. Statusbenachrichtigung an den Kunden und bestätigt den Versand.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
-          <camunda:formField id="rueckmeldungGesendet" type="boolean" />
+          <camunda:formField id="rueckmeldungGesendet" label="Rückmeldung gesendet" type="boolean">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0nhvgr2</bpmn:incoming>
       <bpmn:outgoing>Flow_1d274wb</bpmn:outgoing>
     </bpmn:userTask>
+    <bpmn:endEvent id="Event_0oryjp5" name="Servicefall abgeschlossen">
+      <bpmn:incoming>Flow_1d274wb</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0iqq6n6" sourceRef="StartEvent_1" targetRef="Activity_080gbg3" />
+    <bpmn:sequenceFlow id="Flow_1xnlfcn" sourceRef="Activity_080gbg3" targetRef="Gateway_0sj833n" />
+    <bpmn:sequenceFlow id="Flow_03pr1xn" name="Technische Stoerung" sourceRef="Gateway_0sj833n" targetRef="Activity_1a93127">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "Technische Stoerung"}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_004a3xv" name="Umzug" sourceRef="Gateway_0sj833n" targetRef="Activity_1dmpyu0">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "Umzug"}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1qz4no6" name="Catering" sourceRef="Gateway_0sj833n" targetRef="Activity_18xu0vb">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "Catering"}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1e1g6k5" sourceRef="Activity_1a93127" targetRef="Gateway_1ny1k54" />
+    <bpmn:sequenceFlow id="Flow_1v8p2fg" name="ja" sourceRef="Gateway_1ny1k54" targetRef="Gateway_197lflt">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stoerung_behoben == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_197z4bn" name="nein" sourceRef="Gateway_1ny1k54" targetRef="SubProcess_VorOrtEinsatz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stoerung_behoben == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1jgy52d" sourceRef="SubProcess_VorOrtEinsatz" targetRef="Gateway_197lflt" />
+    <bpmn:sequenceFlow id="Flow_026waxe" sourceRef="Activity_18xu0vb" targetRef="Gateway_197lflt" />
+    <bpmn:sequenceFlow id="Flow_1l8vaf5" sourceRef="Activity_1dmpyu0" targetRef="Gateway_197lflt" />
+    <bpmn:sequenceFlow id="Flow_1o1gtaf" sourceRef="Gateway_197lflt" targetRef="Activity_0jj7u8v" />
+    <bpmn:sequenceFlow id="Flow_0nhvgr2" sourceRef="Activity_0jj7u8v" targetRef="Activity_1b9i7ez" />
+    <bpmn:sequenceFlow id="Flow_1d274wb" sourceRef="Activity_1b9i7ez" targetRef="Event_0oryjp5" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
       <bpmndi:BPMNShape id="Participant_1hwyo6t_di" bpmnElement="Participant_1hwyo6t" isHorizontal="true">
-        <dc:Bounds x="160" y="180" width="1520" height="1020" />
+        <dc:Bounds x="160" y="180" width="2150" height="1040" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_0o9iodi_di" bpmnElement="Lane_0o9iodi" isHorizontal="true">
-        <dc:Bounds x="190" y="1050" width="1490" height="150" />
+        <dc:Bounds x="190" y="1070" width="2120" height="150" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_13lr0z1_di" bpmnElement="Lane_13lr0z1" isHorizontal="true">
-        <dc:Bounds x="190" y="900" width="1490" height="150" />
+        <dc:Bounds x="190" y="920" width="2120" height="150" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_0glcutw_di" bpmnElement="Lane_0glcutw" isHorizontal="true">
-        <dc:Bounds x="190" y="723" width="1490" height="177" />
+        <dc:Bounds x="190" y="690" width="2120" height="230" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_0us87ku_di" bpmnElement="Lane_0us87ku" isHorizontal="true">
-        <dc:Bounds x="190" y="180" width="1490" height="543" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0du0z1k_di" bpmnElement="Activity_080gbg3">
-        <dc:Bounds x="370" y="520" width="100" height="80" />
+        <dc:Bounds x="190" y="180" width="2120" height="510" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
-        <dc:Bounds x="282" y="542" width="36" height="36" />
+        <dc:Bounds x="252" y="542" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="261" y="585" width="79" height="40" />
+          <dc:Bounds x="231" y="585" width="79" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0du0z1k_di" bpmnElement="Activity_080gbg3">
+        <dc:Bounds x="340" y="520" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0sj833n_di" bpmnElement="Gateway_0sj833n" isMarkerVisible="true">
-        <dc:Bounds x="525" y="535" width="50" height="50" />
+        <dc:Bounds x="495" y="535" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="571.5" y="533" width="37" height="14" />
+          <dc:Bounds x="545" y="533" width="37" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1fhd99y_di" bpmnElement="Activity_1a93127">
-        <dc:Bounds x="630" y="420" width="100" height="80" />
+        <dc:Bounds x="600" y="420" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1ny1k54_di" bpmnElement="Gateway_1ny1k54" isMarkerVisible="true">
-        <dc:Bounds x="785" y="435" width="50" height="50" />
+        <dc:Bounds x="755" y="435" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="845" y="446" width="49" height="27" />
+          <dc:Bounds x="815" y="446" width="49" height="27" />
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_VorOrtEinsatz_di" bpmnElement="SubProcess_VorOrtEinsatz" isExpanded="true">
+        <dc:Bounds x="720" y="705" width="990" height="200" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_SubVorOrt_di" bpmnElement="StartEvent_SubVorOrt">
+        <dc:Bounds x="742" y="787" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="720" y="830" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Sub_SlackVerfuegbarkeit_di" bpmnElement="Activity_Sub_SlackVerfuegbarkeit">
+        <dc:Bounds x="810" y="765" width="110" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Disponieren_di" bpmnElement="Activity_Disponieren">
+        <dc:Bounds x="950" y="765" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_AnreiseDiagnose_di" bpmnElement="Activity_AnreiseDiagnose">
+        <dc:Bounds x="1080" y="765" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_DefektReparieren_di" bpmnElement="Activity_DefektReparieren">
+        <dc:Bounds x="1210" y="765" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Funktionstest_di" bpmnElement="Activity_Funktionstest">
+        <dc:Bounds x="1340" y="765" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Servicebericht_di" bpmnElement="Activity_Servicebericht">
+        <dc:Bounds x="1470" y="765" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_SubVorOrt_di" bpmnElement="EndEvent_SubVorOrt">
+        <dc:Bounds x="1612" y="787" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1590" y="830" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Sub_01_di" bpmnElement="Flow_Sub_01">
+        <di:waypoint x="778" y="805" />
+        <di:waypoint x="810" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_02_di" bpmnElement="Flow_Sub_02">
+        <di:waypoint x="920" y="805" />
+        <di:waypoint x="950" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToAnreise_di" bpmnElement="Flow_ToAnreise">
+        <di:waypoint x="1050" y="805" />
+        <di:waypoint x="1080" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToReparatur_di" bpmnElement="Flow_ToReparatur">
+        <di:waypoint x="1180" y="805" />
+        <di:waypoint x="1210" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToFunktionstest_di" bpmnElement="Flow_ToFunktionstest">
+        <di:waypoint x="1310" y="805" />
+        <di:waypoint x="1340" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToServicebericht_di" bpmnElement="Flow_ToServicebericht">
+        <di:waypoint x="1440" y="805" />
+        <di:waypoint x="1470" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_End_di" bpmnElement="Flow_Sub_End">
+        <di:waypoint x="1570" y="805" />
+        <di:waypoint x="1612" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_0jk8xle_di" bpmnElement="Activity_1dmpyu0">
+        <dc:Bounds x="660" y="940" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1fjpnl3_di" bpmnElement="Activity_18xu0vb">
-        <dc:Bounds x="500" y="1110" width="100" height="80" />
+        <dc:Bounds x="500" y="1120" width="100" height="80" />
         <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1giq2ra_di" bpmnElement="Activity_0jj7u8v">
-        <dc:Bounds x="1120" y="270" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0oryjp5_di" bpmnElement="Event_0oryjp5">
-        <dc:Bounds x="1542" y="292" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1523" y="335" width="74" height="27" />
-        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_197lflt_di" bpmnElement="Gateway_197lflt" isMarkerVisible="true">
-        <dc:Bounds x="905" y="355" width="50" height="50" />
+        <dc:Bounds x="1765" y="355" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0jk8xle_di" bpmnElement="Activity_1dmpyu0">
-        <dc:Bounds x="660" y="920" width="100" height="80" />
+      <bpmndi:BPMNShape id="Activity_1giq2ra_di" bpmnElement="Activity_0jj7u8v">
+        <dc:Bounds x="1860" y="270" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1moqxi6_di" bpmnElement="Activity_0whcvq9">
-        <dc:Bounds x="880" y="770" width="100" height="80" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0chvfmk_di" bpmnElement="Activity_1b9i7ez">
-        <dc:Bounds x="1330" y="270" width="100" height="80" />
+        <dc:Bounds x="2010" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0oryjp5_di" bpmnElement="Event_0oryjp5">
+        <dc:Bounds x="2172" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2153" y="335" width="74" height="27" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0iqq6n6_di" bpmnElement="Flow_0iqq6n6">
-        <di:waypoint x="318" y="560" />
-        <di:waypoint x="370" y="560" />
+        <di:waypoint x="288" y="560" />
+        <di:waypoint x="340" y="560" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1xnlfcn_di" bpmnElement="Flow_1xnlfcn">
-        <di:waypoint x="470" y="560" />
-        <di:waypoint x="525" y="560" />
+        <di:waypoint x="440" y="560" />
+        <di:waypoint x="495" y="560" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_03pr1xn_di" bpmnElement="Flow_03pr1xn">
-        <di:waypoint x="550" y="535" />
-        <di:waypoint x="550" y="460" />
-        <di:waypoint x="630" y="460" />
+        <di:waypoint x="520" y="535" />
+        <di:waypoint x="520" y="460" />
+        <di:waypoint x="600" y="460" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="547" y="427" width="56" height="27" />
+          <dc:Bounds x="515" y="427" width="60" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_004a3xv_di" bpmnElement="Flow_004a3xv">
-        <di:waypoint x="575" y="560" />
+        <di:waypoint x="545" y="560" />
         <di:waypoint x="710" y="560" />
-        <di:waypoint x="710" y="920" />
+        <di:waypoint x="710" y="940" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="722" y="764" width="35" height="14" />
+          <dc:Bounds x="732" y="653" width="35" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1qz4no6_di" bpmnElement="Flow_1qz4no6">
-        <di:waypoint x="550" y="585" />
-        <di:waypoint x="550" y="1110" />
+        <di:waypoint x="520" y="585" />
+        <di:waypoint x="520" y="1120" />
+        <di:waypoint x="520" y="1120" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="559" y="763" width="42" height="14" />
+          <dc:Bounds x="529" y="653" width="42" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1e1g6k5_di" bpmnElement="Flow_1e1g6k5">
-        <di:waypoint x="730" y="460" />
-        <di:waypoint x="785" y="460" />
+        <di:waypoint x="700" y="460" />
+        <di:waypoint x="755" y="460" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1v8p2fg_di" bpmnElement="Flow_1v8p2fg">
-        <di:waypoint x="810" y="435" />
-        <di:waypoint x="810" y="380" />
-        <di:waypoint x="905" y="380" />
+        <di:waypoint x="780" y="435" />
+        <di:waypoint x="780" y="380" />
+        <di:waypoint x="1765" y="380" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="853" y="362" width="9" height="14" />
+          <dc:Bounds x="823" y="362" width="9" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_197z4bn_di" bpmnElement="Flow_197z4bn">
-        <di:waypoint x="810" y="485" />
-        <di:waypoint x="810" y="810" />
-        <di:waypoint x="880" y="810" />
+        <di:waypoint x="780" y="485" />
+        <di:waypoint x="780" y="705" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="815" y="645" width="21" height="14" />
+          <dc:Bounds x="785" y="585" width="21" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jgy52d_di" bpmnElement="Flow_1jgy52d">
+        <di:waypoint x="1710" y="805" />
+        <di:waypoint x="1790" y="805" />
+        <di:waypoint x="1790" y="405" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_026waxe_di" bpmnElement="Flow_026waxe">
-        <di:waypoint x="600" y="1150" />
-        <di:waypoint x="1070" y="1150" />
-        <di:waypoint x="1070" y="380" />
-        <di:waypoint x="955" y="380" />
+        <di:waypoint x="600" y="1160" />
+        <di:waypoint x="1790" y="1160" />
+        <di:waypoint x="1790" y="405" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1l8vaf5_di" bpmnElement="Flow_1l8vaf5">
-        <di:waypoint x="760" y="960" />
-        <di:waypoint x="1010" y="960" />
-        <di:waypoint x="1010" y="380" />
-        <di:waypoint x="955" y="380" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1jgy52d_di" bpmnElement="Flow_1jgy52d">
-        <di:waypoint x="930" y="770" />
-        <di:waypoint x="930" y="405" />
+        <di:waypoint x="760" y="980" />
+        <di:waypoint x="1790" y="980" />
+        <di:waypoint x="1790" y="405" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1o1gtaf_di" bpmnElement="Flow_1o1gtaf">
-        <di:waypoint x="930" y="355" />
-        <di:waypoint x="930" y="310" />
-        <di:waypoint x="1120" y="310" />
+        <di:waypoint x="1790" y="355" />
+        <di:waypoint x="1790" y="310" />
+        <di:waypoint x="1860" y="310" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0nhvgr2_di" bpmnElement="Flow_0nhvgr2">
-        <di:waypoint x="1220" y="310" />
-        <di:waypoint x="1330" y="310" />
+        <di:waypoint x="1960" y="310" />
+        <di:waypoint x="2010" y="310" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1d274wb_di" bpmnElement="Flow_1d274wb">
-        <di:waypoint x="1430" y="310" />
-        <di:waypoint x="1542" y="310" />
+        <di:waypoint x="2110" y="310" />
+        <di:waypoint x="2172" y="310" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_0qjpn2c_di" bpmnElement="Participant_1fmhp9l" isHorizontal="true">
-        <dc:Bounds x="160" y="80" width="1520" height="60" />
+        <dc:Bounds x="160" y="80" width="2150" height="60" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_16sja5c_di" bpmnElement="Flow_16sja5c">
-        <di:waypoint x="300" y="140" />
-        <di:waypoint x="300" y="542" />
+        <di:waypoint x="270" y="140" />
+        <di:waypoint x="270" y="542" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="210" y="202" width="79" height="14" />
+          <dc:Bounds x="280" y="202" width="79" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_074n2sk_di" bpmnElement="Flow_074n2sk">
-        <di:waypoint x="420" y="520" />
-        <di:waypoint x="420" y="140" />
+        <di:waypoint x="390" y="520" />
+        <di:waypoint x="390" y="140" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="441" y="195" width="78" height="27" />
+          <dc:Bounds x="411" y="195" width="78" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_020pgt2_di" bpmnElement="Flow_020pgt2">
-        <di:waypoint x="1380" y="270" />
-        <di:waypoint x="1380" y="140" />
+        <di:waypoint x="2060" y="270" />
+        <di:waypoint x="2060" y="140" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1387" y="195" width="85" height="27" />
+          <dc:Bounds x="2067" y="195" width="85" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
