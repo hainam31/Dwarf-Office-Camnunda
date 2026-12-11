@@ -12,7 +12,7 @@
       <bpmn:lane id="Lane_0us87ku" name="Support">
         <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_080gbg3</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_0sj833n</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_fallart</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1a93127</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_1ny1k54</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_197lflt</bpmn:flowNodeRef>
@@ -91,7 +91,7 @@
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
-            <camunda:value id="störung" name="Störung" />
+            <camunda:value id="technischeStoerung" name="Technische Störung" />
             <camunda:value id="umzug" name="Umzug" />
             <camunda:value id="catering" name="Catering" />
           </camunda:formField>
@@ -99,7 +99,7 @@
       </bpmn:extensionElements>
       <bpmn:outgoing>Flow_0iqq6n6</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:userTask id="Activity_080gbg3" name="Anliegen prüfen und Dringlichkeit einschätzen">
+    <bpmn:userTask id="Activity_080gbg3" name="Anliegen prüfen und Dringlichkeit einschätzen" camunda:assignee="demo">
       <bpmn:documentation>Prüft die eingegangene Service-Anfrage gegen Miet- und Auftragsdaten, legt die Fallart fest, schätzt die Dringlichkeit ein und gibt innerhalb von 2 Stunden Rückmeldung.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
@@ -113,30 +113,27 @@
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="firmenname" label="Firmenname" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string" defaultValue="Wird automatisch vergeben">
+          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="einsatzort" label="Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="fallart" label="Fallart" type="enum">
+          <camunda:formField id="fallart" label="Fallart" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
-            <camunda:value id="störung" name="Störung" />
-            <camunda:value id="umzug" name="Umzug" />
-            <camunda:value id="catering" name="Catering" />
           </camunda:formField>
-          <camunda:formField id="anliegen" label="Anliegen" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="anliegen" label="Anliegen" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
@@ -166,13 +163,13 @@
       <bpmn:incoming>Flow_0iqq6n6</bpmn:incoming>
       <bpmn:outgoing>Flow_1xnlfcn</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:exclusiveGateway id="Gateway_0sj833n" name="Fallart?">
+    <bpmn:exclusiveGateway id="Gateway_fallart" name="Fallart?">
       <bpmn:incoming>Flow_1xnlfcn</bpmn:incoming>
       <bpmn:outgoing>Flow_03pr1xn</bpmn:outgoing>
       <bpmn:outgoing>Flow_004a3xv</bpmn:outgoing>
       <bpmn:outgoing>Flow_1qz4no6</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Activity_1a93127" name="Remote-Hilfe durchführen">
+    <bpmn:userTask id="Activity_1a93127" name="Remote-Hilfe durchführen" camunda:assignee="demo">
       <bpmn:documentation>Versucht, die gemeldete technische Störung per Fernwartung zu beheben, und dokumentiert das Ergebnis.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
@@ -186,23 +183,23 @@
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="einsatzort" label="Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="einsatzort" label="Einsatzort" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="störungsart" label="Art der Störung" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="stoerungsart" label="Art der Störung" type="string" defaultValue="Wird automatisch übernommen">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
           <camunda:formField id="problembeschreibung" label="Beschreibung des Problems" type="string" defaultValue="Wird automatisch übernommen" />
-          <camunda:formField id="durchgeführteMaßnahmen" label="Durchgeführter Maßnahmen" type="string">
+          <camunda:formField id="durchgefuehrteMassnahmen" label="Durchgeführter Maßnahmen" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="ergebnis" label="Ergebnis der Hilfe" type="enum">
+          <camunda:formField id="behoben" label="Wurde die Störung behoben?" type="boolean">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
@@ -220,23 +217,14 @@
     </bpmn:exclusiveGateway>
     <bpmn:subProcess id="SubProcess_VorOrtEinsatz" name="Vor-Ort-Technikereinsatz und Störungsbehebung">
       <bpmn:documentation>Ausgelagerter Subprozess für den Vor-Ort-Technikereinsatz inklusive Slack-Verfügbarkeitsprüfung, Disposition, Diagnose, Reparatur, Funktionstest und Servicebericht.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:inputOutput>
-          <camunda:inputParameter name="subAuftragsnummer">${auftragsnummer}</camunda:inputParameter>
-          <camunda:inputParameter name="subEinsatzort">${einsatzort}</camunda:inputParameter>
-          <camunda:inputParameter name="subGeraet">${geraetOderObjekt}</camunda:inputParameter>
-          <camunda:inputParameter name="subDringlichkeit">${dringlichkeit}</camunda:inputParameter>
-          <camunda:outputParameter name="serviceberichtText">${serviceberichtText}</camunda:outputParameter>
-          <camunda:outputParameter name="vorOrtAbschlussStatus">${vorOrtAbschlussStatus}</camunda:outputParameter>
-        </camunda:inputOutput>
-      </bpmn:extensionElements>
+      <bpmn:extensionElements />
       <bpmn:incoming>Flow_197z4bn</bpmn:incoming>
       <bpmn:outgoing>Flow_1jgy52d</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_SubVorOrt" name="Vor-Ort-Einsatz gestartet">
         <bpmn:extensionElements />
         <bpmn:outgoing>Flow_Sub_01</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:userTask id="Activity_Sub_SlackVerfuegbarkeit" name="Verfügbarkeit per Slack prüfen und Techniker benachrichtigen">
+      <bpmn:userTask id="Activity_Sub_SlackVerfuegbarkeit" name="Verfügbarkeit per Slack prüfen und Techniker benachrichtigen" camunda:assignee="demo">
         <bpmn:documentation>Prüft über Slack die Verfügbarkeit der Servicetechniker, benachrichtigt den passenden Techniker und berücksichtigt bei hoher Dringlichkeit die 24-Stunden-Frist.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
@@ -250,7 +238,7 @@
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="technikerVerfügbar" label="Techniker verfügbar" type="boolean">
+            <camunda:formField id="technikerVerfuegbar" label="Techniker verfügbar" type="boolean">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
@@ -265,7 +253,7 @@
         <bpmn:incoming>Flow_Sub_01</bpmn:incoming>
         <bpmn:outgoing>Flow_Sub_02</bpmn:outgoing>
       </bpmn:userTask>
-      <bpmn:userTask id="Activity_Disponieren" name="Techniker disponieren">
+      <bpmn:userTask id="Activity_Disponieren" name="Techniker disponieren" camunda:assignee="demo">
         <bpmn:documentation>Plant den verfügbaren Servicetechniker und den Einsatztermin für den Vor-Ort-Einsatz ein.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
@@ -279,22 +267,21 @@
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="störungsart" label="Art der Störung" type="string" defaultValue="Wird automatisch übernommen">
+            <camunda:formField id="stoerungsart" label="Art der Störung" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="einsatzort" label="Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
+            <camunda:formField id="einsatzort" label="Einsatzort" type="string">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="verfügbarerServicetechniker" label="Verfügbarer Servicetechniker" type="enum">
+            <camunda:formField id="verfuegbarerServicetechniker" label="Verfügbarer Servicetechniker" type="enum">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
               <camunda:value id="verfügbar" name="Techniker verfügbar" />
-              <camunda:value id="nichtVerfügbar" name="Kein Techniker verfügbar" />
               <camunda:value id="externerTechniker" name="Externer Techniker nötig" />
             </camunda:formField>
             <camunda:formField id="einsatztermin" label="Geplanter Einsatztermin" type="date">
@@ -302,14 +289,14 @@
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="einsatzzeit" label="Geplante Einsatzzeit" type="string" />
+            <camunda:formField id="einsatzzeit" label="Geplante Einsatzzeit (in min)" type="long" />
             <camunda:formField id="bemerkungen" label="Bemerkungen" type="string" />
           </camunda:formData>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_Sub_02</bpmn:incoming>
         <bpmn:outgoing>Flow_ToAnreise</bpmn:outgoing>
       </bpmn:userTask>
-      <bpmn:userTask id="Activity_AnreiseDiagnose" name="Anreise und Fehlerdiagnose vor Ort">
+      <bpmn:userTask id="Activity_AnreiseDiagnose" name="Anreise und Fehlerdiagnose vor Ort" camunda:assignee="demo">
         <bpmn:documentation>Führt die Anreise zum Einsatzort durch, erstellt die Fehlerdiagnose vor Ort und bestätigt den Vor-Ort-Einsatz.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
@@ -323,7 +310,7 @@
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="gemeldeteStörung" label="gemeldete Störung" type="string" defaultValue="Wird automatisch übernommen">
+            <camunda:formField id="gemeldeteStoerung" label="gemeldete Störung" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
@@ -340,7 +327,7 @@
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="benötigteErsatzteile" label="Benötigte Erstazteile" type="string">
+            <camunda:formField id="benoetigteErsatzteile" label="Benötigte Erstazteile" type="string">
               <camunda:validation />
             </camunda:formField>
           </camunda:formData>
@@ -348,7 +335,7 @@
         <bpmn:incoming>Flow_ToAnreise</bpmn:incoming>
         <bpmn:outgoing>Flow_ToReparatur</bpmn:outgoing>
       </bpmn:userTask>
-      <bpmn:userTask id="Activity_DefektReparieren" name="Defekt reparieren">
+      <bpmn:userTask id="Activity_DefektReparieren" name="Defekt reparieren" camunda:assignee="demo">
         <bpmn:documentation>Behebt den festgestellten Defekt bzw. tauscht betroffene Komponenten aus.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
@@ -367,7 +354,7 @@
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="reperaturmaßnahmen" label="Durchgeführte Repearurmaßnahmen" type="string">
+            <camunda:formField id="reperaturmassnahmen" label="Durchgeführte Repearurmaßnahmen" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
@@ -387,7 +374,7 @@
         <bpmn:incoming>Flow_ToReparatur</bpmn:incoming>
         <bpmn:outgoing>Flow_ToFunktionstest</bpmn:outgoing>
       </bpmn:userTask>
-      <bpmn:userTask id="Activity_Funktionstest" name="Abschließenden Funktionstest durchführen">
+      <bpmn:userTask id="Activity_Funktionstest" name="Abschließenden Funktionstest durchführen" camunda:assignee="demo">
         <bpmn:documentation>Prüft die Funktionsfähigkeit nach der Reparatur und hält das Testergebnis fest.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
@@ -396,12 +383,12 @@
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="betroffenesGerät" label="Betroffenes Gerät" type="string" defaultValue="Wird automatisch übernommen">
+            <camunda:formField id="betroffenesGeraet" label="Betroffenes Gerät" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="durchgeführteReperatur" label="Durchgeführte Reperatur" type="string" defaultValue="Wird automatisch übernommen">
+            <camunda:formField id="durchgefuehrteReperatur" label="Durchgeführte Reperatur" type="string" defaultValue="Wird automatisch übernommen">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
@@ -416,7 +403,7 @@
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="weitereMaßnahmen" label="Weitere Maßnahmen" type="boolean" />
+            <camunda:formField id="weitereMassnahmen" label="Weitere Maßnahmen" type="boolean" />
             <camunda:formField id="feststellungen" label="Feststellungen" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
@@ -427,7 +414,7 @@
         <bpmn:incoming>Flow_ToFunktionstest</bpmn:incoming>
         <bpmn:outgoing>Flow_ToServicebericht</bpmn:outgoing>
       </bpmn:userTask>
-      <bpmn:userTask id="Activity_Servicebericht" name="Servicebericht erfassen">
+      <bpmn:userTask id="Activity_Servicebericht" name="Servicebericht erfassen" camunda:assignee="demo">
         <bpmn:documentation>Erfasst den abschließenden Servicebericht inklusive Abschlussstatus zur Rückgabe an den Hauptprozess.</bpmn:documentation>
         <bpmn:extensionElements>
           <camunda:formData>
@@ -441,30 +428,29 @@
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string" defaultValue="Wird automatisch übernommen">
+            <camunda:formField id="servicetechniker" label="Servicetechniker" type="string">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
+            <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string">
               <camunda:validation>
                 <camunda:constraint name="readonly" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="ergebnis" label="Ergebnis des Funktionstests" type="enum">
+            <camunda:formField id="subErgebnis" label="Ergebnis des Funktionstests" type="enum">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
               <camunda:value id="erledigt" name="Vollständig erledigt" />
               <camunda:value id="teilErledigt" name="Teilerledigt / Nacharbeit nötig" />
-              <camunda:value id="abgebrochen" name="Einsatz abgebrochen" />
             </camunda:formField>
             <camunda:formField id="einsatzdatum" label="Datum des Einsatzes" type="date">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
             </camunda:formField>
-            <camunda:formField id="durchgeführteArbeiten" label="Durchgefügrte Arbeiten" type="string">
+            <camunda:formField id="durchgefuehrteArbeiten" label="Durchgefügrte Arbeiten" type="string">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
@@ -472,7 +458,7 @@
             <camunda:formField id="verwendeteErsatzteile" label="Verwendetete Ersatzteile" type="string">
               <camunda:validation />
             </camunda:formField>
-            <camunda:formField id="störungBehoben" label="Störung behoben" type="enum">
+            <camunda:formField id="stoerungBehoben" label="Störung behoben" type="boolean">
               <camunda:validation>
                 <camunda:constraint name="required" />
               </camunda:validation>
@@ -493,7 +479,7 @@
       <bpmn:sequenceFlow id="Flow_ToServicebericht" sourceRef="Activity_Funktionstest" targetRef="Activity_Servicebericht" />
       <bpmn:sequenceFlow id="Flow_Sub_End" sourceRef="Activity_Servicebericht" targetRef="EndEvent_SubVorOrt" />
     </bpmn:subProcess>
-    <bpmn:userTask id="Activity_1dmpyu0" name="Stellplatz, Zufahrt und LKW-Aufstellung abstimmen">
+    <bpmn:userTask id="Activity_1dmpyu0" name="Stellplatz, Zufahrt und LKW-Aufstellung abstimmen" camunda:assignee="demo">
       <bpmn:documentation>Prüft und stimmt Stellplatz, Zufahrt, LKW-Aufstellung und Umzugsdetails ab.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
@@ -514,7 +500,7 @@
       <bpmn:incoming>Flow_004a3xv</bpmn:incoming>
       <bpmn:outgoing>Flow_1l8vaf5</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="Activity_18xu0vb" name="Catering-Lieferung koordinieren">
+    <bpmn:userTask id="Activity_18xu0vb" name="Catering-Lieferung koordinieren" camunda:assignee="demo">
       <bpmn:documentation>Stimmt Liefertermin, Umfang und Ablauf der Catering-Leistung mit internem Personal oder externen Catering-Partnern ab.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
@@ -528,32 +514,29 @@
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="firmenname" label="Firmenname" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="einsatzort" label="Bisheriger Einsatzort" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="gewünschteZeit" label="Gewünschte Zeit" type="string" />
-          <camunda:formField id="gewünschterLiefertermin" label="Gewünschter Liefertermin" type="date">
+          <camunda:formField id="gewuenschteZeit" label="Gewünschte Zeit" type="string" />
+          <camunda:formField id="gewuenschterLiefertermin" label="Gewünschter Liefertermin" type="date">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="zuständigkeit" label="Zuständigkeit" type="enum">
+          <camunda:formField id="zustaendigkeit" label="Zuständigkeit" type="enum">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
             <camunda:value id="catering" name="Catering" />
             <camunda:value id="servicepersonal" name="Servicepersonal" />
             <camunda:value id="externerpartner" name="Externer Catering-Partner" />
-          </camunda:formField>
-          <camunda:formField id="koordinationsstatus" label="Koordinationsstatus" type="enum">
-            <camunda:validation />
           </camunda:formField>
           <camunda:formField id="zusatzAngaben" label="Angaben zur zusätzlichen Lieferung" type="string">
             <camunda:validation>
@@ -573,7 +556,7 @@
       <bpmn:incoming>Flow_1jgy52d</bpmn:incoming>
       <bpmn:outgoing>Flow_1o1gtaf</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Activity_0jj7u8v" name="Lösung dokumentieren">
+    <bpmn:userTask id="Activity_0jj7u8v" name="Lösung dokumentieren" camunda:assignee="demo">
       <bpmn:documentation>Dokumentiert die endgültige Lösung oder das Ergebnis des Service-Vorgangs als Grundlage für den Abschluss und die Rückmeldung an den Kunden.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
@@ -587,12 +570,12 @@
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="firmenname" label="Firmenname" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="firmenname" label="Firmenname" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="fallart" label="Fallart" type="string" defaultValue="Wird automatisch übernommen">
+          <camunda:formField id="fallart" label="Fallart" type="string">
             <camunda:validation>
               <camunda:constraint name="readonly" />
             </camunda:validation>
@@ -607,7 +590,7 @@
               <camunda:constraint name="required" />
             </camunda:validation>
           </camunda:formField>
-          <camunda:formField id="lösungen" label="Durchgeführte Lösungen" type="string">
+          <camunda:formField id="loesungen" label="Durchgeführte Lösungen" type="string">
             <camunda:validation>
               <camunda:constraint name="required" />
             </camunda:validation>
@@ -618,7 +601,7 @@
       <bpmn:incoming>Flow_1o1gtaf</bpmn:incoming>
       <bpmn:outgoing>Flow_0nhvgr2</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="Activity_1b9i7ez" name="Statusbenachrichtigung an Kunden senden">
+    <bpmn:userTask id="Activity_1b9i7ez" name="Statusbenachrichtigung an Kunden senden" camunda:assignee="demo">
       <bpmn:documentation>Sendet die abschließende Rückmeldung bzw. Statusbenachrichtigung an den Kunden und bestätigt den Versand.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
@@ -636,22 +619,22 @@
       <bpmn:incoming>Flow_1d274wb</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_0iqq6n6" sourceRef="StartEvent_1" targetRef="Activity_080gbg3" />
-    <bpmn:sequenceFlow id="Flow_1xnlfcn" sourceRef="Activity_080gbg3" targetRef="Gateway_0sj833n" />
-    <bpmn:sequenceFlow id="Flow_03pr1xn" name="Technische Stoerung" sourceRef="Gateway_0sj833n" targetRef="Activity_1a93127">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "Technische Stoerung"}</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_1xnlfcn" sourceRef="Activity_080gbg3" targetRef="Gateway_fallart" />
+    <bpmn:sequenceFlow id="Flow_03pr1xn" name="Technische Störung" sourceRef="Gateway_fallart" targetRef="Activity_1a93127">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "technischeStoerung"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_004a3xv" name="Umzug" sourceRef="Gateway_0sj833n" targetRef="Activity_1dmpyu0">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "Umzug"}</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_004a3xv" name="Umzug" sourceRef="Gateway_fallart" targetRef="Activity_1dmpyu0">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "umzug"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_1qz4no6" name="Catering" sourceRef="Gateway_0sj833n" targetRef="Activity_18xu0vb">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "Catering"}</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_1qz4no6" name="Catering" sourceRef="Gateway_fallart" targetRef="Activity_18xu0vb">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fallart == "catering"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1e1g6k5" sourceRef="Activity_1a93127" targetRef="Gateway_1ny1k54" />
     <bpmn:sequenceFlow id="Flow_1v8p2fg" name="ja" sourceRef="Gateway_1ny1k54" targetRef="Gateway_197lflt">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stoerung_behoben == true}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${behoben}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_197z4bn" name="nein" sourceRef="Gateway_1ny1k54" targetRef="SubProcess_VorOrtEinsatz">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stoerung_behoben == false}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!behoben}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1jgy52d" sourceRef="SubProcess_VorOrtEinsatz" targetRef="Gateway_197lflt" />
     <bpmn:sequenceFlow id="Flow_026waxe" sourceRef="Activity_18xu0vb" targetRef="Gateway_197lflt" />
@@ -692,7 +675,7 @@
         <dc:Bounds x="340" y="520" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0sj833n_di" bpmnElement="Gateway_0sj833n" isMarkerVisible="true">
+      <bpmndi:BPMNShape id="Gateway_0sj833n_di" bpmnElement="Gateway_fallart" isMarkerVisible="true">
         <dc:Bounds x="495" y="535" width="50" height="50" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="545" y="533" width="37" height="14" />
@@ -813,7 +796,7 @@
         <di:waypoint x="520" y="460" />
         <di:waypoint x="600" y="460" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="515" y="427" width="60" height="27" />
+          <dc:Bounds x="517" y="427" width="56" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_004a3xv_di" bpmnElement="Flow_004a3xv">
