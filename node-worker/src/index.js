@@ -2,11 +2,12 @@ require('dotenv').config();
 const { Client, logger } = require('camunda-external-task-client-js');
 const recruiting = require('./handlers/recruiting');
 const order = require('./handlers/order');
+const service = require('./handlers/service');
 
 const baseUrl = process.env.CAMUNDA_BASE_URL || 'http://localhost:8080/engine-rest';
 const lockDuration = Number(process.env.CAMUNDA_LOCK_DURATION_MS || 60000);
 const timeout = Number(process.env.CAMUNDA_ASYNC_RESPONSE_TIMEOUT_MS || 20000);
-const handlers = { ...recruiting, ...order };
+const handlers = { ...recruiting, ...order, ...service };
 
 const client = new Client({
   baseUrl,
