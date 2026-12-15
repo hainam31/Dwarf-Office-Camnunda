@@ -205,6 +205,9 @@
             </camunda:validation>
           </camunda:formField>
           <camunda:formField id="zusatzbemerkungen" label="Zusätzliche Bemerkungen" type="string" />
+          <camunda:formField id="technikerSlackId" label="Techniker(Sack ID)" type="string" defaultValue="U0CSUEZ5T1P">
+            <camunda:validation />
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_03pr1xn</bpmn:incoming>
@@ -224,35 +227,6 @@
         <bpmn:extensionElements />
         <bpmn:outgoing>Flow_Sub_01</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:userTask id="Activity_Sub_SlackVerfuegbarkeit" name="Verfügbarkeit per Slack prüfen und Techniker benachrichtigen" camunda:assignee="demo">
-        <bpmn:documentation>Prüft über Slack die Verfügbarkeit der Servicetechniker, benachrichtigt den passenden Techniker und berücksichtigt bei hoher Dringlichkeit die 24-Stunden-Frist.</bpmn:documentation>
-        <bpmn:extensionElements>
-          <camunda:formData>
-            <camunda:formField id="slackBenachrichtigt" label="Techniker über Slack geprüft und benachrichtigt" type="boolean">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-            <camunda:formField id="frist24hEingehalten" label="24-Stunden-Frist bei Dringlichkeit eingeplant" type="boolean">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-            <camunda:formField id="technikerVerfuegbar" label="Techniker verfügbar" type="boolean">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-            <camunda:formField id="technikerName" label="Techniker Name" type="string">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-          </camunda:formData>
-        </bpmn:extensionElements>
-        <bpmn:incoming>Flow_Sub_01</bpmn:incoming>
-        <bpmn:outgoing>Flow_Sub_02</bpmn:outgoing>
-      </bpmn:userTask>
       <bpmn:userTask id="Activity_Disponieren" name="Techniker disponieren" camunda:assignee="demo">
         <bpmn:documentation>Plant den verfügbaren Servicetechniker und den Einsatztermin für den Vor-Ort-Einsatz ein.</bpmn:documentation>
         <bpmn:extensionElements>
@@ -478,6 +452,11 @@
       <bpmn:sequenceFlow id="Flow_ToFunktionstest" sourceRef="Activity_DefektReparieren" targetRef="Activity_Funktionstest" />
       <bpmn:sequenceFlow id="Flow_ToServicebericht" sourceRef="Activity_Funktionstest" targetRef="Activity_Servicebericht" />
       <bpmn:sequenceFlow id="Flow_Sub_End" sourceRef="Activity_Servicebericht" targetRef="EndEvent_SubVorOrt" />
+      <bpmn:serviceTask id="Activity_Sub_SlackVerfuegbarkeit" name="Verfügbarkeit per Slack prüfen und Techniker benachrichtigen" camunda:type="external" camunda:topic="slackCheckTechnicians">
+        <bpmn:documentation>Prüft über Slack die Verfügbarkeit der Servicetechniker, benachrichtigt den passenden Techniker und berücksichtigt bei hoher Dringlichkeit die 24-Stunden-Frist.</bpmn:documentation>
+        <bpmn:incoming>Flow_Sub_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_02</bpmn:outgoing>
+      </bpmn:serviceTask>
     </bpmn:subProcess>
     <bpmn:userTask id="Activity_1dmpyu0" name="Stellplatz, Zufahrt und LKW-Aufstellung abstimmen" camunda:assignee="demo">
       <bpmn:documentation>Prüft und stimmt Stellplatz, Zufahrt, LKW-Aufstellung und Umzugsdetails ab.</bpmn:documentation>
@@ -701,10 +680,6 @@
           <dc:Bounds x="720" y="830" width="80" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_Sub_SlackVerfuegbarkeit_di" bpmnElement="Activity_Sub_SlackVerfuegbarkeit">
-        <dc:Bounds x="810" y="765" width="110" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_Disponieren_di" bpmnElement="Activity_Disponieren">
         <dc:Bounds x="950" y="765" width="100" height="80" />
         <bpmndi:BPMNLabel />
@@ -731,12 +706,15 @@
           <dc:Bounds x="1590" y="830" width="80" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1921ruf_di" bpmnElement="Activity_Sub_SlackVerfuegbarkeit">
+        <dc:Bounds x="810" y="765" width="100" height="80" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Sub_01_di" bpmnElement="Flow_Sub_01">
         <di:waypoint x="778" y="805" />
         <di:waypoint x="810" y="805" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Sub_02_di" bpmnElement="Flow_Sub_02">
-        <di:waypoint x="920" y="805" />
+        <di:waypoint x="910" y="805" />
         <di:waypoint x="950" y="805" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_ToAnreise_di" bpmnElement="Flow_ToAnreise">
