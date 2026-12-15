@@ -13,7 +13,6 @@
         <bpmn:flowNodeRef>Gateway_PruefungLoopJoin</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_PruefungErfolgreich</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_Fehlerart</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Task_DefektServiceMelden</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_FehlerLoopJoin</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>EndEvent_Uebergabe</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_ModulAufstellen</bpmn:flowNodeRef>
@@ -21,13 +20,14 @@
         <bpmn:flowNodeRef>Task_StatusAktualisieren</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_FehlerVorOrtBeheben</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_Funktionspruefung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DefektServiceMelden</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_Logistik" name="Logistik">
         <bpmn:flowNodeRef>Gateway_WetterLoopJoin</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_WetterWarnung</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_TerminVerschieben</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Task_WetterPruefen</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_VerladenTransportieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_WetterPruefen</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_Catering" name="Catering">
         <bpmn:flowNodeRef>Gateway_CateringGebucht</bpmn:flowNodeRef>
@@ -143,42 +143,6 @@
       <bpmn:outgoing>Flow_Fehler_Klein</bpmn:outgoing>
       <bpmn:outgoing>Flow_17m9tvo</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:sendTask id="Task_DefektServiceMelden" name="Technischen Defekt an Service melden" camunda:type="external" camunda:topic="sendEmail">
-      <bpmn:documentation>Versendet automatisch eine Störungsmeldung mit Auftragsnummer, Modul-ID, Einsatzort und Fehlerbeschreibung an den Service-Bereich.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:executionListener event="start">
-          <camunda:script scriptFormat="javascript">
-var auftrag = execution.getVariable("auftragsnummer") || "unbekannt";
-var modul = execution.getVariable("modulId") || "unbekannt";
-var kunde = execution.getVariable("kundenname") || "unbekannt";
-var ort = execution.getVariable("einsatzort") || "nicht angegeben";
-var fehler = execution.getVariable("fehlerbeschreibung") || "Technischer Defekt bei der Inbetriebnahme vor Ort";
-var empfaenger = execution.getVariable("serviceEmail") || "service@dwarf-office.de";
-
-var from = "demo";
-var subject = "Störungsmeldung Dwarf Office – Auftrag " + auftrag + " / Modul " + modul;
-var to = empfaenger;
-var mailText = "Hallo Service-Team,\n\n"
-  + "bei der gemeinsamen Funktionsprüfung vor Ort wurde ein technischer Defekt festgestellt, der nicht direkt durch das Aufstellteam behoben werden konnte:\n\n"
-  + "- Auftragsnummer: " + auftrag + "\n"
-  + "- Geschäftskunde: " + kunde + "\n"
-  + "- Modul-ID: " + modul + "\n"
-  + "- Einsatzort: " + ort + "\n"
-  + "- Fehlerbeschreibung: " + fehler + "\n\n"
-  + "Bitte die Störungsbehebung im Service-Prozess anstoßen (Vor-Ort-Technikereinsatz bzw. Ersatzmodul).\n\n"
-  + "Viele Grüße\n"
-  + "Aufstellteam – Dwarf Office GmbH";
-
-execution.setVariable("from", from);
-execution.setVariable("subject", subject);
-execution.setVariable("to", to);
-execution.setVariable("mailText", mailText);
-          </camunda:script>
-        </camunda:executionListener>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_17m9tvo</bpmn:incoming>
-      <bpmn:outgoing>Flow_Fehler_Defekt_Done</bpmn:outgoing>
-    </bpmn:sendTask>
     <bpmn:exclusiveGateway id="Gateway_FehlerLoopJoin">
       <bpmn:incoming>Flow_Fehler_Klein_Done</bpmn:incoming>
       <bpmn:incoming>Flow_Fehler_Defekt_Done</bpmn:incoming>
@@ -201,7 +165,7 @@ execution.setVariable("mailText", mailText);
     <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_WetterPruefen" targetRef="Gateway_WetterWarnung" />
     <bpmn:sequenceFlow id="Flow_Repeat_Wetter" sourceRef="Task_TerminVerschieben" targetRef="Gateway_WetterLoopJoin" />
     <bpmn:sequenceFlow id="Flow_Wetter_Ja" name="Ja" sourceRef="Gateway_WetterWarnung" targetRef="Task_TerminVerschieben">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${wetterWarnung}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${unwetterWarnung}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_VerladenTransportieren" targetRef="Task_ModulAufstellen" />
     <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_ModulAufstellen" targetRef="Gateway_PruefungLoopJoin" />
@@ -235,26 +199,6 @@ execution.setVariable("mailText", mailText);
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_02</bpmn:incoming>
       <bpmn:outgoing>Flow_19enosq</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:userTask id="Task_WetterPruefen" name="Transportfähigkeit prüfen" camunda:assignee="demo" camunda:candidateGroups="logistik">
-      <bpmn:documentation>Prüfen Sie die Wetter- und Transportbedingungen für den Liefertermin.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="modulId" label="Modul-ID" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="wetterWarnung" label="Warnung vor Unwetter?" type="boolean" defaultValue="false" />
-        </camunda:formData>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_03</bpmn:incoming>
-      <bpmn:outgoing>Flow_04</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:subProcess id="Activity_1bi6s76" name="Depot Check">
       <bpmn:incoming>Flow_0dx5n3y</bpmn:incoming>
@@ -536,6 +480,9 @@ if (massnahme == "ersatzmodul" &amp;&amp; neueModulId != null &amp;&amp; neueMod
           <camunda:formField id="funktionspruefungOk" label="Funktionsprüfung mit Kunden erfolgreich?" type="boolean" defaultValue="true" />
           <camunda:formField id="fehlerVorOrtBehebbar" label="Falls nicht erfolgreich: Fehler direkt vor Ort behebbar?" type="boolean" defaultValue="true" />
           <camunda:formField id="fehlerbeschreibung" label="Fehlerbeschreibung (falls Mangel festgestellt)" type="string" />
+          <camunda:formField id="technikerSlackId" label="Techniker(Slack ID)" type="string" defaultValue="U0CSUEZ5T1P">
+            <camunda:validation />
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_07</bpmn:incoming>
@@ -543,8 +490,51 @@ if (massnahme == "ersatzmodul" &amp;&amp; neueModulId != null &amp;&amp; neueMod
     </bpmn:userTask>
     <bpmn:sequenceFlow id="Flow_0igzhu9" name="Nein" sourceRef="Gateway_PruefungErfolgreich" targetRef="Gateway_Fehlerart" />
     <bpmn:sequenceFlow id="Flow_17m9tvo" name="Nein" sourceRef="Gateway_Fehlerart" targetRef="Task_DefektServiceMelden" />
-    <bpmn:sequenceFlow id="Flow_0m9ycz4" name="Nein" sourceRef="Gateway_WetterWarnung" targetRef="Task_VerladenTransportieren" />
+    <bpmn:sequenceFlow id="Flow_0m9ycz4" name="Nein" sourceRef="Gateway_WetterWarnung" targetRef="Task_VerladenTransportieren">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!unwetterWarnung}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0qy0kzx" name="Nein" sourceRef="Gateway_CateringGebucht" targetRef="Gateway_CateringJoin" />
+    <bpmn:serviceTask id="Task_WetterPruefen" name="Transportfähigkeit prüfen" camunda:type="external" camunda:topic="weatherWarningCheck">
+      <bpmn:documentation>Prüfen Sie die Wetter- und Transportbedingungen für den Liefertermin.</bpmn:documentation>
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_DefektServiceMelden" name="Technischen Defekt an Service melden" camunda:type="external" camunda:topic="slackNotifyTechnician">
+      <bpmn:documentation>Versendet automatisch eine Störungsmeldung mit Auftragsnummer, Modul-ID, Einsatzort und Fehlerbeschreibung an den Service-Bereich.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript">
+var auftrag = execution.getVariable("auftragsnummer") || "unbekannt";
+var modul = execution.getVariable("modulId") || "unbekannt";
+var kunde = execution.getVariable("kundenname") || "unbekannt";
+var ort = execution.getVariable("einsatzort") || "nicht angegeben";
+var fehler = execution.getVariable("fehlerbeschreibung") || "Technischer Defekt bei der Inbetriebnahme vor Ort";
+var empfaenger = execution.getVariable("serviceEmail") || "service@dwarf-office.de";
+
+var from = "demo";
+var subject = "Störungsmeldung Dwarf Office – Auftrag " + auftrag + " / Modul " + modul;
+var to = empfaenger;
+var mailText = "Hallo Service-Team,\n\n"
+  + "bei der gemeinsamen Funktionsprüfung vor Ort wurde ein technischer Defekt festgestellt, der nicht direkt durch das Aufstellteam behoben werden konnte:\n\n"
+  + "- Auftragsnummer: " + auftrag + "\n"
+  + "- Geschäftskunde: " + kunde + "\n"
+  + "- Modul-ID: " + modul + "\n"
+  + "- Einsatzort: " + ort + "\n"
+  + "- Fehlerbeschreibung: " + fehler + "\n\n"
+  + "Bitte die Störungsbehebung im Service-Prozess anstoßen (Vor-Ort-Technikereinsatz bzw. Ersatzmodul).\n\n"
+  + "Viele Grüße\n"
+  + "Aufstellteam – Dwarf Office GmbH";
+
+execution.setVariable("from", from);
+execution.setVariable("subject", subject);
+execution.setVariable("to", to);
+execution.setVariable("mailText", mailText);
+          </camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_17m9tvo</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fehler_Defekt_Done</bpmn:outgoing>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_Wertschoepfung">
     <bpmndi:BPMNPlane id="BPMNPlane_Wertschoepfung" bpmnElement="Collaboration_Wertschoepfung">
@@ -629,10 +619,6 @@ if (massnahme == "ersatzmodul" &amp;&amp; neueModulId != null &amp;&amp; neueMod
           <dc:Bounds x="2047" y="1131" width="68" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_Task_DefektServiceMelden" bpmnElement="Task_DefektServiceMelden">
-        <dc:Bounds x="2330" y="1065" width="120" height="70" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Gateway_FehlerLoopJoin" bpmnElement="Gateway_FehlerLoopJoin" isMarkerVisible="true">
         <dc:Bounds x="2505" y="1120" width="50" height="50" />
       </bpmndi:BPMNShape>
@@ -648,8 +634,12 @@ if (massnahme == "ersatzmodul" &amp;&amp; neueModulId != null &amp;&amp; neueMod
       <bpmndi:BPMNShape id="Activity_1hfmh10_di" bpmnElement="Activity_12veiu8">
         <dc:Bounds x="515" y="100" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0tieww7_di" bpmnElement="Task_WetterPruefen">
+      <bpmndi:BPMNShape id="Activity_0l87ykr_di" bpmnElement="Task_WetterPruefen">
         <dc:Bounds x="1230" y="710" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ah0yjp_di" bpmnElement="Task_DefektServiceMelden">
+        <dc:Bounds x="2330" y="1065" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1bi6s76_di" bpmnElement="Activity_1bi6s76" isExpanded="true">
         <dc:Bounds x="830" y="240" width="1380" height="190" />
@@ -868,7 +858,7 @@ if (massnahme == "ersatzmodul" &amp;&amp; neueModulId != null &amp;&amp; neueMod
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Fehler_Defekt_Done" bpmnElement="Flow_Fehler_Defekt_Done">
-        <di:waypoint x="2450" y="1100" />
+        <di:waypoint x="2430" y="1100" />
         <di:waypoint x="2530" y="1100" />
         <di:waypoint x="2530" y="1120" />
       </bpmndi:BPMNEdge>
@@ -904,7 +894,7 @@ if (massnahme == "ersatzmodul" &amp;&amp; neueModulId != null &amp;&amp; neueMod
         <di:waypoint x="2253" y="1100" />
         <di:waypoint x="2330" y="1100" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2257" y="1119.5" width="23" height="14" />
+          <dc:Bounds x="2257" y="1120" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0m9ycz4_di" bpmnElement="Flow_0m9ycz4">
