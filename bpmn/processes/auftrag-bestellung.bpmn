@@ -16,7 +16,6 @@
       <bpmn:lane id="Lane_1rqe53r" name="Disposition">
         <bpmn:flowNodeRef>Gateway_1p1slw1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_15d5pl8</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_0x6kkts</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0dxh7nc</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0q8228n</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_00567jw</bpmn:flowNodeRef>
@@ -25,6 +24,7 @@
         <bpmn:flowNodeRef>Activity_1idrtoz</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_140kreg</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_01l8tmw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0x6kkts</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_0llncnn" name="Vertrieb">
         <bpmn:flowNodeRef>Gateway_0f5cg88</bpmn:flowNodeRef>
@@ -142,12 +142,6 @@
       <bpmn:outgoing>Flow_0e2q41p</bpmn:outgoing>
       <bpmn:outgoing>Flow_1bmyt3s</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="Activity_0x6kkts" name="Einsatzort über Kartendienst prüfen" scriptFormat="javascript">
-      <bpmn:incoming>Flow_0r05zi4</bpmn:incoming>
-      <bpmn:outgoing>Flow_0yg1puu</bpmn:outgoing>
-      <bpmn:script>execution.setVariable("inBerlin", true);
-execution.setVariable("distanzKm", 12);</bpmn:script>
-    </bpmn:scriptTask>
     <bpmn:userTask id="Activity_0dxh7nc" name="Erreichbarkeit und Stellplatz prüfen" camunda:candidateGroups="disposition">
       <bpmn:documentation>Prüfen Sie, ob der Einsatzort mit dem LKW erreichbar ist und ein geeigneter Stellplatz für das Dwarf Office vorhanden ist. Tragen Sie Auffälligkeiten unter Bemerkung ein.</bpmn:documentation>
       <bpmn:extensionElements>
@@ -517,6 +511,10 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
     <bpmn:sequenceFlow id="Flow_1kn124l" name="nein" sourceRef="Gateway_0e2bbzw" targetRef="Event_185ft9r">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!alternativeAngenommen}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="Activity_0x6kkts" name="Einsatzort über Kartendienst prüfen" camunda:type="external" camunda:topic="kartendienst-pruefen">
+      <bpmn:incoming>Flow_0r05zi4</bpmn:incoming>
+      <bpmn:outgoing>Flow_0yg1puu</bpmn:outgoing>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_171bq78">
@@ -558,10 +556,6 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1063" y="607" width="49" height="27" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_04vu1w5" bpmnElement="Activity_0x6kkts">
-        <dc:Bounds x="678" y="620" width="100" height="80" />
-        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_0x17f30" bpmnElement="Activity_0dxh7nc">
         <dc:Bounds x="938" y="620" width="100" height="80" />
@@ -652,6 +646,9 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1361" y="370" width="74" height="27" />
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11ue0z0_di" bpmnElement="Activity_0x6kkts">
+        <dc:Bounds x="678" y="620" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_04yalj7" bpmnElement="Event_177krx1">
         <dc:Bounds x="1980" y="442" width="36" height="36" />
