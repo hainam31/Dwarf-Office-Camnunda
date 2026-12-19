@@ -67,6 +67,14 @@
           <camunda:outputParameter name="loesungen">${durchgefuehrteArbeiten}</camunda:outputParameter>
           <camunda:outputParameter name="ergebnis">${serviceberichtErgebnis}</camunda:outputParameter>
           <camunda:outputParameter name="abschlussdatum">${einsatzdatum}</camunda:outputParameter>
+          <camunda:outputParameter name="technikerName">${technikerName}</camunda:outputParameter>
+          <camunda:outputParameter name="fehlerdiagnoseErgebnis">${fehlerdiagnoseErgebnis}</camunda:outputParameter>
+          <camunda:outputParameter name="defektart">${defektart}</camunda:outputParameter>
+          <camunda:outputParameter name="reparaturmassnahmen">${reparaturmassnahmen}</camunda:outputParameter>
+          <camunda:outputParameter name="verwendeteErsatzteile">${verwendeteErsatzteile}</camunda:outputParameter>
+          <camunda:outputParameter name="testergebnis">${testergebnis}</camunda:outputParameter>
+          <camunda:outputParameter name="feststellungen">${feststellungen}</camunda:outputParameter>
+          <camunda:outputParameter name="stoerungBehoben">${stoerungBehoben}</camunda:outputParameter>
         </camunda:inputOutput>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_197z4bn</bpmn:incoming>
@@ -114,9 +122,7 @@
             <camunda:formField id="bemerkungen" label="Bemerkungen" type="string" />
             <camunda:formField id="technikerVerfuegbar" label="Techniker verfügbar" type="boolean" />
             <camunda:formField id="technikerName" label="Ausgewählter Servicetechniker" type="string">
-              <camunda:validation>
-                <camunda:constraint name="readonly" />
-              </camunda:validation>
+              <camunda:validation />
             </camunda:formField>
           </camunda:formData>
         </bpmn:extensionElements>
@@ -639,6 +645,48 @@
             </camunda:validation>
           </camunda:formField>
           <camunda:formField id="interneBemerkungen" label="Interne Bemerkungen" type="string" />
+          <camunda:formField id="technikerName" label="Zuständiger Servicetechniker" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="fehlerdiagnoseErgebnis" label="Ergebnis der Fehlerdiagnose" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="defektart" label="Festgestellte Defektart" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="reparaturmassnahmen" label="Durchgeführte Reparaturmaßnahmen" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="verwendeteErsatzteile" label="Verwendete Ersatzteile" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="testergebnis" label="Funktionstest bestanden" type="boolean">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="feststellungen" label="Feststellungen beim Funktionstest" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="stoerungBehoben" label="Störung behoben" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="ja" name="Ja" />
+            <camunda:value id="nein" name="Nein" />
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1o1gtaf</bpmn:incoming>
@@ -734,31 +782,44 @@
         <dc:Bounds x="190" y="180" width="2870" height="500" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0oryjp5_di" bpmnElement="Event_0oryjp5">
-        <dc:Bounds x="2982" y="292" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2963" y="335" width="74" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0chvfmk_di" bpmnElement="Activity_1b9i7ez">
-        <dc:Bounds x="2830" y="270" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1giq2ra_di" bpmnElement="Activity_0jj7u8v">
-        <dc:Bounds x="2670" y="270" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_197lflt_di" bpmnElement="Gateway_197lflt" isMarkerVisible="true">
-        <dc:Bounds x="2565" y="285" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_078ison_di" bpmnElement="Gateway_078ison" isMarkerVisible="true">
-        <dc:Bounds x="2565" y="495" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1fjpnl3_di" bpmnElement="Activity_18xu0vb">
-        <dc:Bounds x="470" y="1520" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="SubProcess_VorOrtEinsatz_di" bpmnElement="SubProcess_VorOrtEinsatz" isExpanded="true">
         <dc:Bounds x="770" y="750" width="1700" height="440" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_SubVorOrt_di" bpmnElement="StartEvent_SubVorOrt">
+        <dc:Bounds x="802" y="962" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="782" y="998" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Disponieren_di" bpmnElement="Activity_Disponieren">
+        <dc:Bounds x="1090" y="940" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_AnreiseDiagnose_di" bpmnElement="Activity_AnreiseDiagnose">
+        <dc:Bounds x="1287" y="940" width="125" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_DefektReparieren_di" bpmnElement="Activity_DefektReparieren">
+        <dc:Bounds x="1567" y="820" width="125" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Funktionstest_di" bpmnElement="Activity_Funktionstest">
+        <dc:Bounds x="1877" y="820" width="125" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Servicebericht_di" bpmnElement="Activity_Servicebericht">
+        <dc:Bounds x="2237" y="870" width="125" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ReparaturErfolgreich_di" bpmnElement="Gateway_ReparaturErfolgreich" isMarkerVisible="true">
+        <dc:Bounds x="1755" y="835" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1725" y="803" width="110" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_NachbesserungKlaeren_di" bpmnElement="Activity_NachbesserungKlaeren">
+        <dc:Bounds x="1572" y="1070" width="175" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_WeitereReparaturMoeglich_di" bpmnElement="Gateway_WeitereReparaturMoeglich" isMarkerVisible="true">
@@ -767,16 +828,11 @@
           <dc:Bounds x="1902" y="1140" width="137" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0h0di07_di" bpmnElement="Gateway_0h0di07" isMarkerVisible="true">
-        <dc:Bounds x="1755" y="1010" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_NachbesserungKlaeren_di" bpmnElement="Activity_NachbesserungKlaeren">
-        <dc:Bounds x="1572" y="1070" width="175" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_DefektReparieren_di" bpmnElement="Activity_DefektReparieren">
-        <dc:Bounds x="1567" y="820" width="125" height="80" />
-        <bpmndi:BPMNLabel />
+      <bpmndi:BPMNShape id="Gateway_FunktionstestBestanden_di" bpmnElement="Gateway_FunktionstestBestanden" isMarkerVisible="true">
+        <dc:Bounds x="2035" y="835" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2007" y="803" width="126" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="EndEvent_SubVorOrt_di" bpmnElement="EndEvent_SubVorOrt">
         <dc:Bounds x="2412" y="892" width="36" height="36" />
@@ -784,48 +840,17 @@
           <dc:Bounds x="2392" y="936" width="76" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_ReparaturErfolgreich_di" bpmnElement="Gateway_ReparaturErfolgreich" isMarkerVisible="true">
-        <dc:Bounds x="1755" y="835" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1725" y="803" width="110" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_Funktionstest_di" bpmnElement="Activity_Funktionstest">
-        <dc:Bounds x="1877" y="820" width="125" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_FunktionstestBestanden_di" bpmnElement="Gateway_FunktionstestBestanden" isMarkerVisible="true">
-        <dc:Bounds x="2035" y="835" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2007" y="803" width="126" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_Disponieren_di" bpmnElement="Activity_Disponieren">
-        <dc:Bounds x="1090" y="940" width="120" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1slni47_di" bpmnElement="Activity_Sub_SlackVerfuegbarkeit">
-        <dc:Bounds x="920" y="940" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="StartEvent_SubVorOrt_di" bpmnElement="StartEvent_SubVorOrt">
-        <dc:Bounds x="802" y="962" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="782" y="998" width="76" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_AnreiseDiagnose_di" bpmnElement="Activity_AnreiseDiagnose">
-        <dc:Bounds x="1287" y="940" width="125" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0f7od1n_di" bpmnElement="Gateway_0f7od1n" isMarkerVisible="true">
-        <dc:Bounds x="1465" y="955" width="50" height="50" />
+      <bpmndi:BPMNShape id="Gateway_0h0di07_di" bpmnElement="Gateway_0h0di07" isMarkerVisible="true">
+        <dc:Bounds x="1755" y="1010" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_16l3exs_di" bpmnElement="Gateway_16l3exs" isMarkerVisible="true">
         <dc:Bounds x="2135" y="885" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_Servicebericht_di" bpmnElement="Activity_Servicebericht">
-        <dc:Bounds x="2237" y="870" width="125" height="80" />
-        <bpmndi:BPMNLabel />
+      <bpmndi:BPMNShape id="Gateway_0f7od1n_di" bpmnElement="Gateway_0f7od1n" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="955" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0crg1ja_di" bpmnElement="Activity_Sub_SlackVerfuegbarkeit">
+        <dc:Bounds x="920" y="940" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Sub_01_di" bpmnElement="Flow_Sub_01">
         <di:waypoint x="838" y="980" />
@@ -947,6 +972,29 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0jk8xle_di" bpmnElement="Activity_1dmpyu0">
         <dc:Bounds x="650" y="1310" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0oryjp5_di" bpmnElement="Event_0oryjp5">
+        <dc:Bounds x="2982" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2963" y="335" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0chvfmk_di" bpmnElement="Activity_1b9i7ez">
+        <dc:Bounds x="2830" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1giq2ra_di" bpmnElement="Activity_0jj7u8v">
+        <dc:Bounds x="2670" y="270" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_197lflt_di" bpmnElement="Gateway_197lflt" isMarkerVisible="true">
+        <dc:Bounds x="2565" y="285" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_078ison_di" bpmnElement="Gateway_078ison" isMarkerVisible="true">
+        <dc:Bounds x="2565" y="495" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1fjpnl3_di" bpmnElement="Activity_18xu0vb">
+        <dc:Bounds x="470" y="1520" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1l8vaf5_di" bpmnElement="Flow_1l8vaf5">
