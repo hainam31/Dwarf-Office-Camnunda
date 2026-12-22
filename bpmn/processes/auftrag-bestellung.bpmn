@@ -40,10 +40,11 @@
         <bpmn:flowNodeRef>Gateway_0ej4fk9</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1ju9iau</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_01bxaef</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_0xa1v16</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_185ft9r</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0e2bbzw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1cwuhdx</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0xa1v16</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_177krx1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_185ft9r</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:exclusiveGateway id="Gateway_0f5cg88" name="Angaben vollständig?">
@@ -52,7 +53,8 @@
       <bpmn:outgoing>Flow_1mlgnsm</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:userTask id="Activity_0cejvjr" name="Fehlende Angaben nachfragen" camunda:candidateGroups="vertrieb">
-      <bpmn:documentation>Fragen Sie beim Kunden die fehlenden Angaben nach und tragen Sie sie hier ein.</bpmn:documentation>
+      <bpmn:documentation>Fragen Sie beim Kunden die fehlenden Angaben nach und tragen Sie sie hier ein.
+Prüfen Sie auch, ob das Mietende nach dem Mietbeginn liegt.</bpmn:documentation>
       <bpmn:extensionElements>
         <camunda:formData>
           <camunda:formField id="firmenname" label="Firmenname" type="string">
@@ -168,14 +170,13 @@
             </camunda:validation>
           </camunda:formField>
           <camunda:formField id="einsatzort" label="Neuer Einsatzort" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
+            <camunda:validation />
           </camunda:formField>
+          <camunda:formField id="stellplatzGefunden" label="Anderer Stellplatz gefunden" type="boolean" />
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1bmyt3s</bpmn:incoming>
-      <bpmn:outgoing>Flow_1l5p2z6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1ep3i9r</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Activity_0q8228n" name="Verfügbarkeit im Belegungsplan prüfen" camunda:candidateGroups="disposition">
       <bpmn:documentation>Prüfen Sie im Belegungsplan, ob im gewünschten Zeitraum ein passendes Dwarf Office frei ist. Tragen Sie die Modul-ID ein oder, falls keins frei ist, einen alternativen Zeitraum.</bpmn:documentation>
@@ -288,6 +289,16 @@
           </camunda:formField>
           <camunda:formField id="cateringPreis" label="Catering-Preis (€)" type="long" />
           <camunda:formField id="angebotVersendet" label="Angebot versendet" type="boolean" />
+          <camunda:formField id="ansprechperson" label="Ansprechperson" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="email" label="E-Mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
         </camunda:formData>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0mhl40o</bpmn:incoming>
@@ -414,7 +425,7 @@
     </bpmn:userTask>
     <bpmn:exclusiveGateway id="Gateway_0adulz6">
       <bpmn:incoming>Flow_1mlgnsm</bpmn:incoming>
-      <bpmn:incoming>Flow_1l5p2z6</bpmn:incoming>
+      <bpmn:incoming>Flow_1x04ual</bpmn:incoming>
       <bpmn:outgoing>Flow_0r05zi4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:scriptTask id="Activity_1idrtoz" name="Lieferpauschale berechnen" scriptFormat="javascript">
@@ -434,12 +445,6 @@ execution.setVariable("lieferpauschale", 50 + km * 2);</bpmn:script>
     <bpmn:endEvent id="Event_01bxaef" name="Angebot abgelehnt">
       <bpmn:incoming>Flow_11q4pi4</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="Event_0xa1v16" name="Angebot  abgelaufen">
-      <bpmn:incoming>Flow_13naxip</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:endEvent id="Event_185ft9r" name="Anfrage abgesagt">
-      <bpmn:incoming>Flow_1kn124l</bpmn:incoming>
-    </bpmn:endEvent>
     <bpmn:exclusiveGateway id="Gateway_0e2bbzw" name="Alternative angenommen?">
       <bpmn:incoming>Flow_17m1qp9</bpmn:incoming>
       <bpmn:outgoing>Flow_19lhakl</bpmn:outgoing>
@@ -453,11 +458,11 @@ execution.setVariable("lieferpauschale", 50 + km * 2);</bpmn:script>
     </bpmn:boundaryEvent>
     <bpmn:sequenceFlow id="Flow_1r42jen" sourceRef="Activity_1ju9iau" targetRef="Gateway_0f5cg88" />
     <bpmn:sequenceFlow id="Flow_017a2dm" name="nein" sourceRef="Gateway_0f5cg88" targetRef="Activity_0cejvjr">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!vollstaendig}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!vollstaendig || mietende.before(mietbeginn)}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1mlgnsm" name="ja" sourceRef="Gateway_0f5cg88" targetRef="Gateway_0adulz6">
       <bpmn:extensionElements />
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${vollstaendig}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${vollstaendig &amp;&amp; !mietende.before(mietbeginn)}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0if79yd" sourceRef="Activity_0cejvjr" targetRef="Gateway_0ej4fk9" />
     <bpmn:sequenceFlow id="Flow_10muktj" sourceRef="StartEvent_1" targetRef="Gateway_0ej4fk9" />
@@ -476,7 +481,6 @@ execution.setVariable("lieferpauschale", 50 + km * 2);</bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!stellplatzOk}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0r05zi4" sourceRef="Gateway_0adulz6" targetRef="Activity_0x6kkts" />
-    <bpmn:sequenceFlow id="Flow_1l5p2z6" sourceRef="Activity_076pemw" targetRef="Gateway_0adulz6" />
     <bpmn:sequenceFlow id="Flow_0yn980l" sourceRef="Activity_0q8228n" targetRef="Gateway_00567jw" />
     <bpmn:sequenceFlow id="Flow_1kk31cn" name="nein" sourceRef="Gateway_00567jw" targetRef="Activity_17rfuc1">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!officeFrei}</bpmn:conditionExpression>
@@ -515,15 +519,34 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
       <bpmn:incoming>Flow_0r05zi4</bpmn:incoming>
       <bpmn:outgoing>Flow_0yg1puu</bpmn:outgoing>
     </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1ep3i9r" sourceRef="Activity_076pemw" targetRef="Gateway_1cwuhdx" />
+    <bpmn:sequenceFlow id="Flow_1x04ual" name="ja" sourceRef="Gateway_1cwuhdx" targetRef="Gateway_0adulz6">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stellplatzGefunden}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:exclusiveGateway id="Gateway_1cwuhdx" name="Anderen Stellplatz gefunden?">
+      <bpmn:incoming>Flow_1ep3i9r</bpmn:incoming>
+      <bpmn:outgoing>Flow_1x04ual</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1gaw3e4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1gaw3e4" name="nein" sourceRef="Gateway_1cwuhdx" targetRef="Event_185ft9r">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!stellplatzGefunden}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="Event_0xa1v16" name="Angebot  abgelaufen">
+      <bpmn:incoming>Flow_13naxip</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_185ft9r" name="Anfrage abgesagt">
+      <bpmn:incoming>Flow_1kn124l</bpmn:incoming>
+      <bpmn:incoming>Flow_1gaw3e4</bpmn:incoming>
+    </bpmn:endEvent>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_171bq78">
       <bpmndi:BPMNShape id="BPMNShape_1f3vv2t" bpmnElement="Participant_08lyy7p" isHorizontal="true">
-        <dc:Bounds x="160" y="270" width="2496" height="560" />
+        <dc:Bounds x="160" y="240" width="2496" height="590" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_0fwb92x" bpmnElement="Lane_0llncnn" isHorizontal="true">
-        <dc:Bounds x="190" y="270" width="2466" height="330" />
+        <dc:Bounds x="190" y="240" width="2466" height="360" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_0opmnav" bpmnElement="Lane_1rqe53r" isHorizontal="true">
@@ -629,18 +652,6 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
           <dc:Bounds x="2520" y="465" width="93" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_100t6f4" bpmnElement="Event_0xa1v16">
-        <dc:Bounds x="2520" y="282" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2511" y="325" width="55" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_1iq9u36" bpmnElement="Event_185ft9r">
-        <dc:Bounds x="2520" y="362" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2495" y="405" width="87" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_1cowv3q" bpmnElement="Gateway_0e2bbzw" isMarkerVisible="true">
         <dc:Bounds x="1453" y="355" width="50" height="50" />
         <bpmndi:BPMNLabel>
@@ -649,6 +660,24 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_11ue0z0_di" bpmnElement="Activity_0x6kkts">
         <dc:Bounds x="678" y="620" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1cwuhdx_di" bpmnElement="Gateway_1cwuhdx" isMarkerVisible="true">
+        <dc:Bounds x="945" y="475" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="944" y="535" width="52" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_100t6f4" bpmnElement="Event_0xa1v16">
+        <dc:Bounds x="2520" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2511" y="385" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1iq9u36" bpmnElement="Event_185ft9r">
+        <dc:Bounds x="2520" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2495" y="305" width="87" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_04yalj7" bpmnElement="Event_177krx1">
         <dc:Bounds x="1980" y="442" width="36" height="36" />
@@ -722,11 +751,6 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
         <di:waypoint x="643" y="660" />
         <di:waypoint x="678" y="660" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_0ur5nsg" bpmnElement="Flow_1l5p2z6">
-        <di:waypoint x="1068" y="500" />
-        <di:waypoint x="638" y="500" />
-        <di:waypoint x="638" y="655" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_0vdmkcr" bpmnElement="Flow_0yn980l">
         <di:waypoint x="1348" y="660" />
         <di:waypoint x="1453" y="660" />
@@ -795,27 +819,47 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
         <di:waypoint x="1778" y="660" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_1iaz3un" bpmnElement="Flow_19lhakl">
-        <di:waypoint x="1478" y="355" />
-        <di:waypoint x="1478" y="310" />
-        <di:waypoint x="1668" y="310" />
+        <di:waypoint x="1503" y="380" />
+        <di:waypoint x="1668" y="380" />
         <di:waypoint x="1668" y="635" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1570" y="293" width="9" height="14" />
+          <dc:Bounds x="1583" y="363" width="9" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_1877vxg" bpmnElement="Flow_13naxip">
         <di:waypoint x="1998" y="442" />
-        <di:waypoint x="1998" y="300" />
-        <di:waypoint x="2520" y="300" />
+        <di:waypoint x="1998" y="360" />
+        <di:waypoint x="2520" y="360" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2017" y="426" width="61" height="27" />
+          <dc:Bounds x="2017" y="427" width="61" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_1pgce1g" bpmnElement="Flow_1kn124l">
-        <di:waypoint x="1503" y="380" />
-        <di:waypoint x="2520" y="380" />
+        <di:waypoint x="1478" y="355" />
+        <di:waypoint x="1478" y="290" />
+        <di:waypoint x="2523" y="290" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2011" y="362" width="21" height="14" />
+          <dc:Bounds x="1497" y="313" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ep3i9r_di" bpmnElement="Flow_1ep3i9r">
+        <di:waypoint x="1068" y="500" />
+        <di:waypoint x="995" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1x04ual_di" bpmnElement="Flow_1x04ual">
+        <di:waypoint x="945" y="500" />
+        <di:waypoint x="640" y="500" />
+        <di:waypoint x="621" y="638" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="788" y="482" width="9" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gaw3e4_di" bpmnElement="Flow_1gaw3e4">
+        <di:waypoint x="970" y="475" />
+        <di:waypoint x="970" y="280" />
+        <di:waypoint x="2520" y="280" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="979" y="383" width="21" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="BPMNShape_0d54a37" bpmnElement="Participant_1w15tpk" isHorizontal="true">
@@ -840,35 +884,35 @@ execution.setVariable("mietende", execution.getVariable("alternativEnde"));</cam
         <di:waypoint x="1118" y="460" />
         <di:waypoint x="1118" y="160" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1127" y="227" width="62" height="27" />
+          <dc:Bounds x="1127" y="196" width="62" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_0px7pqw" bpmnElement="Flow_1y28pp4">
         <di:waypoint x="1448" y="460" />
         <di:waypoint x="1448" y="160" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1461" y="234" width="93" height="14" />
+          <dc:Bounds x="1461" y="203" width="93" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_1gioide" bpmnElement="Flow_0cg6rlu">
         <di:waypoint x="1828" y="460" />
         <di:waypoint x="1828" y="160" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1847" y="234" width="41" height="14" />
+          <dc:Bounds x="1847" y="203" width="41" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_1s6jtvr" bpmnElement="Flow_1fn36v8">
         <di:waypoint x="1968" y="160" />
         <di:waypoint x="1968" y="460" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1979" y="234" width="38" height="14" />
+          <dc:Bounds x="1979" y="203" width="38" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_1jd3rqt" bpmnElement="Flow_01jelyo">
         <di:waypoint x="2408" y="460" />
         <di:waypoint x="2408" y="160" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2419" y="234" width="98" height="14" />
+          <dc:Bounds x="2419" y="203" width="98" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
